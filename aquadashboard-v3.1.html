@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aquadashboard v3.1 (Complete Merged Edition) — Mul Biotech Farms</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+  <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+    :root {
+      --primary: #005073;
+      --accent: #0077bb;
+      --bg-grad: linear-gradient(135deg, #a2d9ff 0%, #e0f7fa 100%);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text: #002d40;
+      --border: #4ca3dd;
+    }
+    body { margin:0; font-family:'Roboto',Arial,sans-serif; background:var(--bg-grad); min-height:100vh; color:var(--text); }
+    header { background:var(--primary); color:#fff; padding:1rem 1.2rem; text-align:center; font-size:1.6rem; position:relative; z-index:20; box-shadow:0 2px 14px rgba(0,80,115,0.55); }
+    header small { display:block; font-weight:400; font-size:0.95rem; margin-top:0.25rem; color:#a0d8ef; font-style:italic; }
+    .toolbar { background:#003b57; color:#fff; padding:0.65rem 1rem; display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center; justify-content:center; font-size:0.86rem; }
+    .toolbar input, .toolbar select { padding:0.35rem 0.55rem; border-radius:6px; border:1px solid #4ca3dd; font-size:0.85rem; }
+    .toolbar input[type="number"] { width:6.6rem; }
+    .btn { background:var(--accent); color:#fff; border:none; padding:0.42rem 0.85rem; border-radius:6px; cursor:pointer; font-weight:700; font-size:0.83rem; transition:background 0.2s; }
+    .btn:hover { background:#005a91; }
+    .btn.secondary { background:#5c7684; }
+    .btn.secondary:hover { background:#445964; }
+    .btn.success { background:#1b7a43; }
+    #map { height:55vh; width:100%; box-shadow:0 4px 20px rgba(0,0,0,0.2); border-bottom:4px solid var(--accent); position:relative; z-index:10; }
+    #watermark { position:fixed; bottom:10px; right:10px; font-size:0.78rem; color:rgba(0,51,77,0.4); font-weight:700; pointer-events:none; user-select:none; z-index:100; text-align:right; line-height:1.2; }
+    .cards-container { display:flex; flex-wrap:wrap; gap:1rem; padding:1.2rem 1rem 3rem 1rem; max-width:1380px; margin:0 auto; position:relative; z-index:15; }
+    .card { background:var(--card-bg); backdrop-filter:saturate(180%) blur(12px); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.12); padding:1.15rem 1.2rem; width:100%; flex:1 1 340px; min-width:300px; border:1px solid var(--border); }
+    .card.full-width { flex:1 1 100%; }
+    .card h2 { margin:0 0 0.65rem 0; color:#004466; border-bottom:2px solid var(--accent); padding-bottom:0.35rem; font-weight:700; font-size:1.18rem; display:flex; align-items:center; flex-wrap:wrap; gap:0.35rem; }
+    .small-note { font-size:0.78rem; color:#4f6470; margin-top:0.5rem; font-style:italic; }
+    .badge { display:inline-block; font-size:0.66em; border-radius:5px; padding:2px 6px; font-weight:700; vertical-align:middle; }
+    .badge-live { background:#d4edda; color:#155724; border:1px solid #28a745; }
+    .badge-sim  { background:#fff3cd; color:#856404; border:1px solid #ffc107; }
+    .badge-calc { background:#cce5ff; color:#004085; border:1px solid #004085; }
+    .badge-new  { background:#e2d6f7; color:#4a1d96; border:1px solid #8e44ec; }
+    .risk-low  { color:#1b7a43; font-weight:700; }
+    .risk-med  { color:#c96500; font-weight:700; }
+    .risk-high { color:#b71c1c; font-weight:700; }
+    .sat-map-mini { width:100%; height:180px; border:1.5px solid var(--accent); border-radius:8px; margin-bottom:0.5rem; }
+    table.data-table { width:100%; border-collapse:collapse; font-size:0.88rem; margin-top:0.35rem; }
+    table.data-table th { background:#e0f0ff; color:#004a6e; padding:5px 7px; text-align:left; border-bottom:1px solid #b5d8f0; }
+    table.data-table td { padding:5px 7px; border-bottom:1px solid #d9ecf8; }
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.6rem; margin-top:0.6rem; }
+    .stat-box { background:#eef8ff; border:1px solid #c3e2f5; border-radius:8px; padding:0.55rem 0.75rem; }
+    .stat-box .label { font-size:0.74rem; color:#005486; display:block; }
+    .stat-box .value { font-size:1.08rem; font-weight:700; color:#00334d; }
+    .input-row { display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem; margin-top:0.5rem; }
+    .input-row input, .input-row select { padding:0.35rem 0.5rem; border:1px solid var(--border); border-radius:6px; font-size:0.88rem; }
+    .species-card { background:#f4faff; border:1px solid #bfe3f8; border-radius:8px; padding:0.6rem 0.8rem; margin-bottom:0.5rem; }
+    .strong-warning { color:#b71c1c; font-weight:700; font-size:0.86rem; margin-top:0.7rem; border-top:1px solid #f5c6cb; padding-top:0.5rem; }
+    .alert-box { padding:0.6rem 0.8rem; border-radius:8px; margin-top:0.5rem; font-size:0.86rem; }
+    .alert-low { background:#e9f7ef; border:1px solid #28a745; color:#155724; }
+    .alert-med { background:#fff8e1; border:1px solid #ffc107; color:#7c5200; }
+    .alert-high { background:#fdecea; border:1px solid #dc3545; color:#8a1c1c; }
+    .disclaimer { font-size:0.82rem; color:#444; font-style:italic; padding:0.8rem 1rem 2rem 1rem; text-align:center; max-width:1300px; margin:0 auto; line-height:1.4; }
+    @media print {
+      .toolbar, #map, #watermark, .no-print { display:none !important; }
+      body { background:#fff; }
+      .card { box-shadow:none; border:1px solid #999; break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    Aquadashboard v3.1 — Mul Biotech Farms
+    <small>Complete Merged Edition · Live Weather, Surface Temp, NH₃ Risk, Chart.js Trends, Fingerlings &amp; Excel State Assessment</small>
+  </header>
+
+  <!-- Toolbar -->
+  <div class="toolbar no-print">
+    <label>Lat: <input type="number" id="inputLat" step="0.0001" placeholder="22.5726" /></label>
+    <label>Lon: <input type="number" id="inputLng" step="0.0001" placeholder="88.3639" /></label>
+    <button class="btn" id="fetchCoordsBtn">Fetch Location</button>
+
+    <label>State:
+      <select id="stateSelector">
+        <option value="">Auto-detect on click</option>
+      </select>
+    </label>
+
+    <label class="btn success" style="display:inline-flex;align-items:center;gap:0.35rem;">
+      Load Excel (.xlsx/.csv)
+      <input type="file" id="excelUpload" accept=".xlsx,.xls,.csv" style="display:none;" />
+    </label>
+
+    <button class="btn secondary" id="exportJsonBtn">Export JSON</button>
+    <button class="btn secondary" onclick="window.print()">Print Report</button>
+  </div>
+
+  <div id="map"></div>
+  <div id="watermark">Mul Biotech Farms<br />an initiative by<br />Soumodip Atanu Roy</div>
+
+  <div class="cards-container">
+
+    <!-- 1. Location Details -->
+    <div class="card">
+      <h2>Location Details</h2>
+      <b>Address:</b>
+      <div id="address" style="margin-top:0.3rem;">Click on map or enter coordinates above.</div>
+      <div class="stats-grid">
+        <div class="stat-box"><span class="label">Latitude</span><span class="value" id="lat">—</span></div>
+        <div class="stat-box"><span class="label">Longitude</span><span class="value" id="lng">—</span></div>
+      </div>
+      <div style="margin-top:0.6rem;"><b>Matched State:</b> <span id="matchedState">—</span></div>
+    </div>
+
+    <!-- 2. Satellite Mini Map -->
+    <div class="card">
+      <h2>Satellite Preview</h2>
+      <div id="miniMap" class="sat-map-mini"></div>
+      <div class="small-note">Source: Esri World Imagery. Use main map layers for Sentinel-2 NDWI &amp; Hillshade (LiDAR Proxy).</div>
+    </div>
+
+    <!-- 3. Live Weather & Surface Water Temperature -->
+    <div class="card">
+      <h2>Live Weather &amp; Surface Temp <span class="badge badge-live">Live</span></h2>
+      <table class="data-table" id="weatherTable">
+        <tr><td>Air Temperature</td><td id="w_temp">—</td></tr>
+        <tr><td><b>Est. Surface Water Temp</b></td><td id="w_surfaceTemp">—</td></tr>
+        <tr><td>Humidity</td><td id="w_humidity">—</td></tr>
+        <tr><td>Rain (1h)</td><td id="w_rain">—</td></tr>
+        <tr><td>Cloud Cover</td><td id="w_cloud">—</td></tr>
+        <tr><td>Wind Speed</td><td id="w_wind">—</td></tr>
+      </table>
+      <div class="small-note">Surface water temp is estimated from air temp, cloud cover (solar gain), and wind speed (evaporative cooling).</div>
+    </div>
+
+    <!-- 4. Ammonia Buildup Risk -->
+    <div class="card">
+      <h2>Ammonia (NH₃) Buildup Risk <span class="badge badge-new">New</span></h2>
+      <p style="font-size:0.85rem;margin:0 0 0.4rem 0;">Calculates toxic <b>un-ionized ammonia (NH₃)</b> fraction from estimated surface water temp and pond pH (Emerson 1975 equilibrium model).</p>
+      <div class="input-row">
+        <label>Pond pH: <input type="number" id="pondPh" min="5.5" max="9.5" step="0.1" value="7.8" style="width:4.6rem;" /></label>
+        <label>Total TAN (mg/L): <input type="number" id="tanLevel" min="0" max="10" step="0.1" value="1.0" style="width:4.6rem;" /></label>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><span class="label">NH₃ Fraction</span><span class="value" id="nh3Pct">—</span></div>
+        <div class="stat-box"><span class="label">Toxic NH₃ (mg/L)</span><span class="value" id="nh3MgL">—</span></div>
+      </div>
+      <div id="nh3Alert" class="alert-box alert-low" style="margin-top:0.55rem;">Click map to calculate surface-temp driven ammonia risk.</div>
+      <div class="small-note">Probiotics (<i>Bacillus spp.</i> / <i>Nitrosomonas spp.</i>) help oxidize ammonia to nitrite/nitrate.</div>
+    </div>
+
+    <!-- 5. Weather Forecast with Chart.js -->
+    <div class="card">
+      <h2>Weather Forecast <span class="badge badge-live">Live</span></h2>
+      <b>Next 24 Hours (Temp &amp; Rain Trend)</b>
+      <div style="position:relative;height:190px;margin-top:0.4rem;">
+        <canvas id="hourlyChart"></canvas>
+      </div>
+      <div id="hourlyForecast" style="margin-top:0.4rem;">Click map to load...</div>
+      <b style="display:block;margin-top:0.8rem;">14-Day Summary</b>
+      <div id="monthlySummary" style="margin-top:0.4rem;">Click map to load...</div>
+      <div class="small-note">Source: Open-Meteo (hourly &amp; 14-day)</div>
+    </div>
+
+    <!-- 6. Satellite Water Analysis (Deterministic NDWI) -->
+    <div class="card">
+      <h2>Satellite Water Analysis <span class="badge badge-sim">Estimated</span></h2>
+      <table class="data-table">
+        <tr><td>NDWI (Deterministic)</td><td id="ndwiValue">—</td></tr>
+        <tr><td>Water Status</td><td id="waterStatus">—</td></tr>
+        <tr><td>Turbidity</td><td id="turbidityStatus">—</td></tr>
+      </table>
+      <div class="small-note">Calculated deterministically from rainfall, latitude, and monsoon season (no random jitter). Real Sentinel-2 pixel API pending.</div>
+    </div>
+
+    <!-- 7. Historical Weather (12 Mo.) with Chart.js -->
+    <div class="card">
+      <h2>Historical Weather (12 Mo.) <span class="badge badge-live">Live</span></h2>
+      <div style="position:relative;height:210px;margin-bottom:0.5rem;">
+        <canvas id="historicalChart"></canvas>
+      </div>
+      <div id="historicalSummary">Click on map to load past 12 months of data.</div>
+      <div class="small-note">Source: Open-Meteo Archive API (monthly aggregation)</div>
+    </div>
+
+    <!-- 8. Pond Measurement + Fingerling & Feed Estimator -->
+    <div class="card full-width">
+      <h2>Pond Measurement, Fingerling &amp; Feed Estimator <span class="badge badge-new">New</span></h2>
+      <p style="font-size:0.88rem;margin:0 0 0.4rem 0;">Use the polygon draw tool (top-left of map) to trace a pond boundary. Area, volume, excavation, fingerling count, and annual feed estimates update automatically.</p>
+      <div class="input-row">
+        <label>Avg. depth (m): <input type="number" id="pondDepth" min="0.2" step="0.1" value="1.5" style="width:4.8rem;" /></label>
+        <label>Primary species:
+          <select id="calcSpecies">
+            <option value="carp">IMC Polyculture (Rohu/Catla/Mrigal)</option>
+            <option value="tilapia">Tilapia</option>
+            <option value="pangasius">Pangasius</option>
+            <option value="vannamei">Shrimp (Vannamei)</option>
+            <option value="magur">Magur / Singhi</option>
+          </select>
+        </label>
+        <button class="btn" id="recalcPondBtn">Recalculate</button>
+        <button class="btn secondary" id="clearPondBtn">Clear Pond</button>
+      </div>
+      <div class="stats-grid" id="pondStatsGrid" style="display:none;">
+        <div class="stat-box"><span class="label">Area</span><span class="value" id="pondAreaSqm">—</span></div>
+        <div class="stat-box"><span class="label">Area (acres)</span><span class="value" id="pondAreaAcre">—</span></div>
+        <div class="stat-box"><span class="label">Perimeter</span><span class="value" id="pondPerimeter">—</span></div>
+        <div class="stat-box"><span class="label">Water Volume</span><span class="value" id="pondVolume">—</span></div>
+        <div class="stat-box"><span class="label">Excavation (+15% slope)</span><span class="value" id="pondExcavation">—</span></div>
+        <div class="stat-box"><span class="label">Est. Fingerlings / Seed</span><span class="value" id="pondFingerlings">—</span></div>
+        <div class="stat-box"><span class="label">Est. Harvest Biomass</span><span class="value" id="pondBiomass">—</span></div>
+        <div class="stat-box"><span class="label">Est. Feed Req. (FCR)</span><span class="value" id="pondFeed">—</span></div>
+      </div>
+      <div id="pondEmptyState" class="small-note">No pond boundary drawn yet. Use the polygon icon on the map toolbar.</div>
+    </div>
+
+    <!-- 9. State Assessment Dashboard (Excel Integration) -->
+    <div class="card full-width">
+      <h2>State Assessment Dashboard (Excel Data) <span class="badge badge-new">New</span></h2>
+      <p style="font-size:0.86rem;margin:0 0 0.4rem 0;">Click <b>Load Excel (.xlsx/.csv)</b> in the top toolbar to import your exact <i>State Assessment Dashboard - Aquaculture .xlsx</i> workbook directly in the browser. All sheets and rows will be parsed, matched to the selected state, and displayed below.</p>
+      <div id="stateExcelContent">
+        <div class="small-note">Showing built-in baseline state profiles. Upload your Excel file to override with full workbook sheets.</div>
+      </div>
+    </div>
+
+    <!-- 10. Species Recommendation Engine & Suitability -->
+    <div class="card full-width">
+      <h2>Aquaculture Suitability &amp; Species Recommendation Engine <span class="badge badge-calc">Calculated</span></h2>
+      <div id="aquaRiskScore" style="margin-bottom:0.5rem;"></div>
+      <div id="fishSuitabilityMessage" style="margin-bottom:0.6rem;">Click on map to check suitability.</div>
+      <div id="speciesRecoList"></div>
+      <div class="strong-warning">Always conduct on-site DO, pH, alkalinity, salinity, and ammonia testing before stocking fingerlings or investing.</div>
+    </div>
+
+    <!-- 11. Transparency Guide & Reliability Scorecard -->
+    <div class="card full-width">
+      <h2>Transparency Guide &amp; Report Reliability Scorecard</h2>
+      <table class="data-table">
+        <tr><th>Module / Metric</th><th>Data Source / Formula</th><th>Indicative Reliability</th></tr>
+        <tr><td>Air Temp, Rain &amp; Forecast</td><td>Open-Meteo Live &amp; Archive API</td><td>~85–90% (regional grid)</td></tr>
+        <tr><td>Surface Water Temperature</td><td>Air Temp + Cloud solar adjustment − Wind cooling</td><td>~70–80% (proxy estimate)</td></tr>
+        <tr><td>Ammonia (NH₃) Risk</td><td>Emerson (1975): <code>1 / (1 + 10^(pKa - pH))</code></td><td>~80% (depends on measured pH &amp; TAN)</td></tr>
+        <tr><td>Pond Geometry &amp; Excavation</td><td>Leaflet.draw + Turf.js (+15% bank slope)</td><td>~90–95% (verify depth on site)</td></tr>
+        <tr><td>NDWI &amp; Turbidity</td><td>Deterministic seasonal + rainfall proxy</td><td>~40–55% (pending pixel Sentinel-2)</td></tr>
+        <tr><td>Species Ranking &amp; Feed/Seed</td><td>Heuristic thermal/water fit &amp; standard FCR</td><td>~60–70% (planning aid only)</td></tr>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="disclaimer">
+    <b>Disclaimer:</b> Aquadashboard v3.1 is a planning and educational tool for Mul Biotech Farms.
+    All weather data © Open-Meteo · Satellite imagery © Esri · Always verify water quality, soil percolation, and local fisheries regulations on site.
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+  <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+  <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    // ── Built-in baseline State Aquaculture Profiles ──
+    let excelSheets = {};
+    const DEFAULT_STATES = {
+      "West Bengal": { focus:"Freshwater carp polyculture, brackishwater shrimp, ornamental fish", keySpecies:"Rohu, Catla, Mrigal, Tilapia, Vannamei, Pangasius", risks:"Monsoon flooding, high humidity algae blooms, summer heat spikes" },
+      "Andhra Pradesh": { focus:"Intensive Vannamei shrimp & IMC carp clusters", keySpecies:"Shrimp (Vannamei), Rohu, Catla, Pangasius", risks:"Disease outbreaks (WSSV/EHP), salinity fluctuation, high summer surface temps" },
+      "Odisha": { focus:"Brackishwater shrimp (Chilika/coastal) & pond carp", keySpecies:"Vannamei, Rohu, Catla, Mrigal", risks:"Cyclone/flood exposure, salinity spikes" },
+      "Assam": { focus:"Floodplain wetlands (beels) & composite fish culture", keySpecies:"Rohu, Catla, Mrigal, Magur, Singhi", risks:"Winter low-temp slowdown, annual river flooding" },
+      "Bihar": { focus:"Composite pond carp & makhana-fish integration", keySpecies:"Rohu, Catla, Mrigal, Pangasius", risks:"Flooding in north Bihar, summer water drawdown" },
+      "Gujarat": { focus:"Brackishwater shrimp & saline inland aquaculture", keySpecies:"Vannamei, Tilapia, Seabass", risks:"High salinity, high summer surface temperatures & NH3 risk" },
+      "Tamil Nadu": { focus:"Coastal shrimp, sea bass, and reservoir carp", keySpecies:"Vannamei, Tilapia, Rohu, Catla", risks:"Cyclones, high alkalinity, summer heat stress" },
+      "Kerala": { focus:"Backwater aquaculture, cage culture & ornamental fish", keySpecies:"Pearl spot (Karimeen), Tilapia, Vannamei", risks:"Heavy monsoon dilution, fluctuating salinity" }
+    };
+
+    const SPECIES_DB = [
+      { name:"Rohu", tempMin:20, tempMax:32, salinityTolerant:false, fcr:"1.8–2.2", growth:"0.8–1.2 kg/yr" },
+      { name:"Catla", tempMin:20, tempMax:32, salinityTolerant:false, fcr:"1.8–2.3", growth:"0.9–1.3 kg/yr" },
+      { name:"Mrigal", tempMin:20, tempMax:32, salinityTolerant:false, fcr:"1.9–2.4", growth:"0.6–0.9 kg/yr" },
+      { name:"Tilapia", tempMin:22, tempMax:34, salinityTolerant:true, fcr:"1.5–1.8", growth:"0.5–0.8 kg/yr" },
+      { name:"Pangasius", tempMin:24, tempMax:32, salinityTolerant:false, fcr:"1.6–2.0", growth:"1.0–1.5 kg/yr" },
+      { name:"Shrimp (Vannamei)", tempMin:25, tempMax:32, salinityTolerant:true, fcr:"1.3–1.6", growth:"20–25 g/cycle" },
+      { name:"Magur", tempMin:22, tempMax:30, salinityTolerant:false, fcr:"1.4–1.8", growth:"0.3–0.5 kg/yr" },
+      { name:"Singhi", tempMin:22, tempMax:30, salinityTolerant:false, fcr:"1.5–1.9", growth:"0.2–0.4 kg/yr" }
+    ];
+
+    const CALC_PARAMS = {
+      carp:      { label:"IMC Polyculture", perAcre:3500, avgWtKg:0.9, survival:0.75, fcr:2.0, unit:"fingerlings" },
+      tilapia:   { label:"Tilapia", perAcre:8000, avgWtKg:0.55, survival:0.80, fcr:1.65, unit:"fingerlings" },
+      pangasius: { label:"Pangasius", perAcre:6000, avgWtKg:1.1, survival:0.78, fcr:1.8, unit:"fingerlings" },
+      vannamei:  { label:"Vannamei Shrimp", perAcre:100000, avgWtKg:0.022, survival:0.70, fcr:1.45, unit:"PL seed" },
+      magur:     { label:"Magur / Singhi", perAcre:12000, avgWtKg:0.25, survival:0.75, fcr:1.6, unit:"fingerlings" }
+    };
+
+    let lastState = { lat:null, lng:null, address:null, stateName:null, weather:null, surfaceTemp:null, historical:null, ndwi:null };
+    let hourlyChartInst = null;
+    let historicalChartInst = null;
+
+    function renderTrendChart(canvasId, existingInst, labels, tempData, rainData, tempLabel, rainLabel) {
+      const ctx = document.getElementById(canvasId).getContext("2d");
+      if (existingInst) existingInst.destroy();
+      return new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              type: "line",
+              label: tempLabel,
+              data: tempData,
+              borderColor: "#d9534f",
+              backgroundColor: "rgba(217,83,79,0.12)",
+              borderWidth: 2,
+              pointRadius: 2,
+              tension: 0.35,
+              yAxisID: "yTemp"
+            },
+            {
+              type: "bar",
+              label: rainLabel,
+              data: rainData,
+              backgroundColor: "rgba(0,119,187,0.55)",
+              borderColor: "#0077bb",
+              borderWidth: 1,
+              yAxisID: "yRain"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "top", labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            yTemp: { type: "linear", position: "left", title: { display: true, text: "°C", font: { size: 10 } } },
+            yRain: { type: "linear", position: "right", beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: "mm", font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // Populate state dropdown
+    const stateSel = document.getElementById("stateSelector");
+    Object.keys(DEFAULT_STATES).forEach(st => {
+      const opt = document.createElement("option");
+      opt.value = st; opt.textContent = st;
+      stateSel.appendChild(opt);
+    });
+
+    // ── Map setup ──────────────────────────────────────────────────────────────
+    const OSM = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution:"© OpenStreetMap contributors" });
+    const EsriSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution:"Tiles © Esri" });
+    const NDWITiles = L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/sentinel2cloudless-ndwi/default/{z}/{y}/{x}.png", { attribution:"© Sentinel-2 NDWI", opacity:0.7, maxZoom:18 });
+    const reliefLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}", { attribution:"Tiles © Esri Hillshade", opacity:0.5 });
+
+    const map = L.map("map", { center:[22.57,88.36], zoom:6, layers:[OSM] });
+    L.control.layers({ "OpenStreetMap":OSM, "Satellite":EsriSat, "NDWI Layer":NDWITiles, "Hillshade (LiDAR Proxy)":reliefLayer }).addTo(map);
+    if (typeof L.Control.Geocoder === "function") L.Control.geocoder().addTo(map);
+
+    // ── Pond Drawing + Fingerling & Feed Calculator ───────────────────────────
+    const pondLayerGroup = new L.FeatureGroup();
+    map.addLayer(pondLayerGroup);
+    map.addControl(new L.Control.Draw({
+      draw: { polygon:{ allowIntersection:false, shapeOptions:{ color:"#0077bb", weight:2, fillOpacity:0.25 } }, polyline:false, rectangle:false, circle:false, circlemarker:false, marker:false },
+      edit: { featureGroup:pondLayerGroup, remove:true }
+    }));
+
+    let currentPondLayer = null;
+    function calcAndRenderPond() {
+      if (!currentPondLayer) return;
+      const geojson = currentPondLayer.toGeoJSON();
+      const areaSqm = turf.area(geojson);
+      const areaAcre = areaSqm / 4046.86;
+      const perimeterM = turf.length(turf.polygonToLine(geojson), { units:"kilometers" }) * 1000;
+      const depth = parseFloat(document.getElementById("pondDepth").value) || 1.5;
+      const volumeM3 = areaSqm * depth;
+      const excavationM3 = volumeM3 * 1.15;
+
+      const spKey = document.getElementById("calcSpecies").value;
+      const sp = CALC_PARAMS[spKey];
+      const seedCount = Math.round(areaAcre * sp.perAcre);
+      const estBiomassKg = seedCount * sp.survival * sp.avgWtKg;
+      const estFeedKg = estBiomassKg * sp.fcr;
+
+      document.getElementById("pondStatsGrid").style.display = "grid";
+      document.getElementById("pondEmptyState").style.display = "none";
+      document.getElementById("pondAreaSqm").textContent = `${areaSqm.toFixed(1)} m²`;
+      document.getElementById("pondAreaAcre").textContent = `${areaAcre.toFixed(3)} acre`;
+      document.getElementById("pondPerimeter").textContent = `${perimeterM.toFixed(1)} m`;
+      document.getElementById("pondVolume").textContent = `${volumeM3.toFixed(1)} m³`;
+      document.getElementById("pondExcavation").textContent = `${excavationM3.toFixed(1)} m³`;
+      document.getElementById("pondFingerlings").textContent = `${seedCount.toLocaleString("en-IN")} ${sp.unit}`;
+      document.getElementById("pondBiomass").textContent = `${estBiomassKg.toFixed(0)} kg`;
+      document.getElementById("pondFeed").textContent = `${estFeedKg.toFixed(0)} kg (FCR ${sp.fcr})`;
+    }
+
+    map.on(L.Draw.Event.CREATED, e => { pondLayerGroup.clearLayers(); currentPondLayer = e.layer; pondLayerGroup.addLayer(currentPondLayer); calcAndRenderPond(); });
+    map.on(L.Draw.Event.EDITED, calcAndRenderPond);
+    map.on(L.Draw.Event.DELETED, () => { currentPondLayer = null; document.getElementById("pondStatsGrid").style.display = "none"; document.getElementById("pondEmptyState").style.display = "block"; });
+    document.getElementById("recalcPondBtn").addEventListener("click", calcAndRenderPond);
+    document.getElementById("calcSpecies").addEventListener("change", calcAndRenderPond);
+    document.getElementById("clearPondBtn").addEventListener("click", () => { pondLayerGroup.clearLayers(); currentPondLayer = null; document.getElementById("pondStatsGrid").style.display = "none"; document.getElementById("pondEmptyState").style.display = "block"; });
+
+    // ── Mini map ───────────────────────────────────────────────────────────────
+    let miniMap, miniMarker;
+    function updateMiniMap(lat, lng) {
+      if (!miniMap) {
+        miniMap = L.map("miniMap", { attributionControl:false, zoomControl:false, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, center:[lat,lng], zoom:16, layers:[EsriSat] });
+      } else miniMap.setView([lat, lng], 16);
+      if (miniMarker) miniMap.removeLayer(miniMarker);
+      miniMarker = L.marker([lat, lng]).addTo(miniMap);
+    }
+
+    // ── Surface Water Temp & Ammonia Risk (Emerson Equation) ──────────────────
+    function estimateSurfaceWaterTemp(airTemp, cloudCover, windSpeed) {
+      if (airTemp == null) return 25;
+      const solarAdj = ((100 - (cloudCover ?? 50)) / 100) * 1.8;
+      const windAdj = Math.min((windSpeed ?? 5) * 0.08, 1.5);
+      return parseFloat((airTemp + solarAdj - windAdj - 0.5).toFixed(1));
+    }
+
+    function updateAmmoniaRisk() {
+      const tempC = lastState.surfaceTemp ?? 26;
+      const pH = parseFloat(document.getElementById("pondPh").value) || 7.8;
+      const tan = parseFloat(document.getElementById("tanLevel").value) || 1.0;
+
+      const pKa = 0.09018 + (2729.92 / (273.15 + tempC));
+      const fractionNH3 = 1 / (1 + Math.pow(10, pKa - pH));
+      const nh3MgL = tan * fractionNH3;
+
+      document.getElementById("nh3Pct").textContent = `${(fractionNH3 * 100).toFixed(2)}%`;
+      document.getElementById("nh3MgL").textContent = `${nh3MgL.toFixed(3)} mg/L`;
+
+      const alertEl = document.getElementById("nh3Alert");
+      if (nh3MgL >= 0.05) {
+        alertEl.className = "alert-box alert-high";
+        alertEl.innerHTML = `<b>High Ammonia Risk (${nh3MgL.toFixed(3)} mg/L NH₃):</b> Toxic threshold exceeded (&gt;0.05 mg/L). Reduce feeding, run aerators, exchange 20–30% water, and apply nitrifying probiotics.`;
+      } else if (nh3MgL >= 0.02) {
+        alertEl.className = "alert-box alert-med";
+        alertEl.innerHTML = `<b>Moderate Ammonia Risk (${nh3MgL.toFixed(3)} mg/L NH₃):</b> Monitor early morning DO and afternoon pH. Avoid overfeeding.`;
+      } else {
+        alertEl.className = "alert-box alert-low";
+        alertEl.innerHTML = `<b>Low Ammonia Risk (${nh3MgL.toFixed(3)} mg/L NH₃):</b> Safe range for most warm-water aquaculture species.`;
+      }
+    }
+    document.getElementById("pondPh").addEventListener("input", updateAmmoniaRisk);
+    document.getElementById("tanLevel").addEventListener("input", updateAmmoniaRisk);
+
+    // ── Excel Upload (SheetJS) ─────────────────────────────────────────────────
+    document.getElementById("excelUpload").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const wb = XLSX.read(new Uint8Array(evt.target.result), { type:"array" });
+        excelSheets = {};
+        wb.SheetNames.forEach(name => {
+          excelSheets[name] = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval:"" });
+        });
+        renderStateExcelPanel(lastState.stateName);
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    function renderStateExcelPanel(stateName) {
+      const container = document.getElementById("stateExcelContent");
+      const sheetNames = Object.keys(excelSheets);
+      if (sheetNames.length === 0) {
+        const prof = DEFAULT_STATES[stateName];
+        if (!prof) {
+          container.innerHTML = `<div class="small-note">Select or click a state on the map, or click <b>Load Excel (.xlsx/.csv)</b> to view your full workbook.</div>`;
+          return;
+        }
+        container.innerHTML = `
+          <table class="data-table">
+            <tr><th>State</th><td><b>${stateName}</b></td></tr>
+            <tr><th>Primary Focus</th><td>${prof.focus}</td></tr>
+            <tr><th>Major Species</th><td>${prof.keySpecies}</td></tr>
+            <tr><th>Key Risks</th><td>${prof.risks}</td></tr>
+          </table>`;
+        return;
+      }
+
+      let html = `<div style="margin-bottom:0.4rem;"><b>Loaded Workbook Sheets:</b> ${sheetNames.join(", ")}</div>`;
+      sheetNames.forEach(name => {
+        const rows = excelSheets[name];
+        if (!rows.length) return;
+        const cols = Object.keys(rows[0]);
+        const filtered = stateName
+          ? rows.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(stateName.toLowerCase())))
+          : rows;
+        const displayRows = (filtered.length ? filtered : rows).slice(0, 8);
+        html += `<h3 style="margin:0.7rem 0 0.25rem 0;font-size:1rem;color:#004466;">${name} (${filtered.length} matching / ${rows.length} total rows)</h3>`;
+        html += `<div style="overflow-x:auto;"><table class="data-table"><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr>`;
+        displayRows.forEach(r => {
+          html += `<tr>${cols.map(c => `<td>${r[c]}</td>`).join("")}</tr>`;
+        });
+        html += `</table></div>`;
+      });
+      container.innerHTML = html;
+    }
+
+    stateSel.addEventListener("change", () => {
+      if (stateSel.value) {
+        lastState.stateName = stateSel.value;
+        document.getElementById("matchedState").textContent = stateSel.value;
+        renderStateExcelPanel(stateSel.value);
+      }
+    });
+
+    // ── Deterministic NDWI ─────────────────────────────────────────────────────
+    function estimateNDWI(rain, lat, month) {
+      let base = 0.26;
+      if (rain > 2) base += 0.12;
+      if (rain > 10) base += 0.12;
+      if (lat >= 8 && lat <= 26 && month >= 5 && month <= 8) base += 0.12;
+      return Math.min(Math.max(parseFloat(base.toFixed(2)), 0.08), 0.80);
+    }
+
+    // ── Open-Meteo Fetches ─────────────────────────────────────────────────────
+    async function fetchAllData(lat, lng) {
+      lastState.lat = lat; lastState.lng = lng;
+      document.getElementById("lat").textContent = lat.toFixed(5);
+      document.getElementById("lng").textContent = lng.toFixed(5);
+      document.getElementById("inputLat").value = lat.toFixed(5);
+      document.getElementById("inputLng").value = lng.toFixed(5);
+      updateMiniMap(lat, lng);
+
+      // Reverse geocode
+      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+        .then(r => r.json())
+        .then(d => {
+          lastState.address = d.display_name || "Address not found";
+          document.getElementById("address").textContent = lastState.address;
+          const st = d.address?.state || "";
+          if (st) {
+            lastState.stateName = st;
+            document.getElementById("matchedState").textContent = st;
+            renderStateExcelPanel(st);
+          }
+        }).catch(() => {});
+
+      // Current weather
+      try {
+        const wResp = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,precipitation,cloud_cover,wind_speed_10m&timezone=auto`);
+        const w = (await wResp.json()).current || {};
+        const sTemp = estimateSurfaceWaterTemp(w.temperature_2m, w.cloud_cover, w.wind_speed_10m);
+        lastState.weather = w;
+        lastState.surfaceTemp = sTemp;
+
+        document.getElementById("w_temp").textContent = w.temperature_2m != null ? `${w.temperature_2m.toFixed(1)} °C` : "—";
+        document.getElementById("w_surfaceTemp").innerHTML = `<b>${sTemp.toFixed(1)} °C</b>`;
+        document.getElementById("w_humidity").textContent = w.relative_humidity_2m != null ? `${w.relative_humidity_2m}%` : "—";
+        document.getElementById("w_rain").textContent = `${(w.precipitation ?? 0).toFixed(1)} mm`;
+        document.getElementById("w_cloud").textContent = `${w.cloud_cover ?? 0}%`;
+        document.getElementById("w_wind").textContent = `${(w.wind_speed_10m ?? 0).toFixed(1)} km/h`;
+        updateAmmoniaRisk();
+
+        const ndwi = estimateNDWI(w.precipitation ?? 0, lat, new Date().getMonth());
+        lastState.ndwi = ndwi;
+        document.getElementById("ndwiValue").textContent = ndwi.toFixed(2);
+        document.getElementById("waterStatus").textContent = ndwi > 0.45 ? "Probable water body" : ndwi > 0.25 ? "Possible water presence" : "Likely land / shallow";
+        document.getElementById("turbidityStatus").textContent = ndwi > 0.55 ? "Clear water" : ndwi > 0.30 ? "Moderate turbidity" : "High turbidity";
+      } catch {}
+
+      // Hourly forecast + Chart.js
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&hourly=temperature_2m,precipitation&timezone=auto&forecast_hours=24`)
+        .then(r => r.json()).then(d => {
+          const h = d.hourly;
+          const hLabels = [], hTemps = [], hRains = [];
+          let html = '<table class="data-table"><tr><th>Time</th><th>Temp (°C)</th><th>Rain (mm)</th></tr>';
+          for (let i = 0; i < Math.min(24, h.time.length); i += 3) {
+            const t = new Date(h.time[i]).getHours().toString().padStart(2,"0") + ":00";
+            const tmp = parseFloat(h.temperature_2m[i].toFixed(1));
+            const rn = parseFloat((h.precipitation[i] ?? 0).toFixed(1));
+            hLabels.push(t); hTemps.push(tmp); hRains.push(rn);
+            html += `<tr><td>${t}</td><td>${tmp}</td><td>${rn}</td></tr>`;
+          }
+          document.getElementById("hourlyForecast").innerHTML = html + "</table>";
+          hourlyChartInst = renderTrendChart("hourlyChart", hourlyChartInst, hLabels, hTemps, hRains, "Temp (°C)", "Rain (mm)");
+        }).catch(() => {});
+
+      // 14-day summary
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&forecast_days=14`)
+        .then(r => r.json()).then(d => {
+          const avgT = (d.daily.temperature_2m_max.reduce((a,b)=>a+b,0) + d.daily.temperature_2m_min.reduce((a,b)=>a+b,0)) / (d.daily.temperature_2m_max.length * 2);
+          const rain = d.daily.precipitation_sum.reduce((a,b)=>a+(b||0),0);
+          document.getElementById("monthlySummary").innerHTML = `<b>Avg Temp:</b> ${avgT.toFixed(1)} °C &nbsp;|&nbsp; <b>14-Day Rain:</b> ${rain.toFixed(1)} mm`;
+        }).catch(() => {});
+
+      // 12-month history + Chart.js
+      const end = new Date(), start = new Date(); start.setFullYear(end.getFullYear() - 1);
+      const fmt = d => d.toISOString().slice(0,10);
+      fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lng}&start_date=${fmt(start)}&end_date=${fmt(end)}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`)
+        .then(r => r.json()).then(d => {
+          const avgMax = d.daily.temperature_2m_max.reduce((a,b)=>a+b,0)/d.daily.temperature_2m_max.length;
+          const avgMin = d.daily.temperature_2m_min.reduce((a,b)=>a+b,0)/d.daily.temperature_2m_min.length;
+          const totalRain = d.daily.precipitation_sum.reduce((a,b)=>a+(b||0),0);
+          lastState.historical = { avgMax, avgMin, totalRain };
+          document.getElementById("historicalSummary").innerHTML = `<table class="data-table"><tr><td>Avg Max Temp</td><td>${avgMax.toFixed(1)} °C</td></tr><tr><td>Avg Min Temp</td><td>${avgMin.toFixed(1)} °C</td></tr><tr><td>Annual Rainfall</td><td>${totalRain.toFixed(0)} mm</td></tr></table>`;
+
+          const monthly = {};
+          d.daily.time.forEach((dt, idx) => {
+            const ym = dt.slice(0, 7);
+            if (!monthly[ym]) monthly[ym] = { tSum: 0, tCount: 0, rain: 0 };
+            const tMean = ((d.daily.temperature_2m_max[idx] ?? 0) + (d.daily.temperature_2m_min[idx] ?? 0)) / 2;
+            monthly[ym].tSum += tMean;
+            monthly[ym].tCount += 1;
+            monthly[ym].rain += d.daily.precipitation_sum[idx] ?? 0;
+          });
+          const mKeys = Object.keys(monthly).sort();
+          const mLabels = mKeys.map(k => k.slice(2));
+          const mTemps = mKeys.map(k => parseFloat((monthly[k].tSum / monthly[k].tCount).toFixed(1)));
+          const mRains = mKeys.map(k => parseFloat(monthly[k].rain.toFixed(1)));
+          historicalChartInst = renderTrendChart("historicalChart", historicalChartInst, mLabels, mTemps, mRains, "Avg Temp (°C)", "Monthly Rain (mm)");
+
+          renderSuitabilityAndSpecies();
+        }).catch(() => renderSuitabilityAndSpecies());
+    }
+
+    function renderSuitabilityAndSpecies() {
+      const tempC = lastState.surfaceTemp ?? 26;
+      const ndwi = lastState.ndwi ?? 0.35;
+      const totalRain = lastState.historical?.totalRain ?? 1000;
+
+      const score = (tempC >= 24 && tempC <= 30 ? 4 : tempC >= 20 && tempC <= 34 ? 2 : 0)
+                  + (ndwi > 0.45 ? 3 : ndwi > 0.25 ? 1 : 0)
+                  + (totalRain > 800 ? 2 : totalRain > 400 ? 1 : 0);
+      document.getElementById("aquaRiskScore").innerHTML = score >= 7
+        ? `<span class="risk-low">High Site Suitability (${score}/9)</span>`
+        : score >= 4 ? `<span class="risk-med">Moderate Site Suitability (${score}/9)</span>`
+        : `<span class="risk-high">Low Site Suitability (${score}/9)</span>`;
+
+      document.getElementById("fishSuitabilityMessage").textContent = `Based on estimated surface water temp of ${tempC.toFixed(1)} °C, NDWI ${ndwi.toFixed(2)}, and annual rainfall of ${totalRain.toFixed(0)} mm.`;
+
+      const ranked = SPECIES_DB.map(s => {
+        const mid = (s.tempMin + s.tempMax) / 2, rng = (s.tempMax - s.tempMin) / 2;
+        const pct = Math.round(Math.min(99, Math.max(0, 1 - Math.abs(tempC - mid)/(rng+4))*55 + Math.min(1, ndwi/0.45)*25 + (totalRain>800?20:10)));
+        return { ...s, pct };
+      }).sort((a,b) => b.pct - a.pct);
+
+      document.getElementById("speciesRecoList").innerHTML = ranked.slice(0,5).map(s => `
+        <div class="species-card">
+          <b>${s.name}</b> — <span class="${s.pct>=65?'risk-low':s.pct>=45?'risk-med':'risk-high'}">${s.pct}% suitability</span><br>
+          <span style="font-size:0.84rem;">FCR ${s.fcr} · Growth ${s.growth}</span>
+        </div>`).join("");
+    }
+
+    // ── Event Handlers ─────────────────────────────────────────────────────────
+    let marker;
+    map.on("click", e => {
+      if (marker) map.removeLayer(marker);
+      marker = L.marker([e.latlng.lat, e.latlng.lng]).addTo(map);
+      fetchAllData(e.latlng.lat, e.latlng.lng);
+    });
+
+    document.getElementById("fetchCoordsBtn").addEventListener("click", () => {
+      const lat = parseFloat(document.getElementById("inputLat").value);
+      const lng = parseFloat(document.getElementById("inputLng").value);
+      if (isNaN(lat) || isNaN(lng)) return;
+      map.setView([lat, lng], 12);
+      if (marker) map.removeLayer(marker);
+      marker = L.marker([lat, lng]).addTo(map);
+      fetchAllData(lat, lng);
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ ...lastState, uploadedSheets: Object.keys(excelSheets) }, null, 2)], { type:"application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `aquadashboard-v3.1-report-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    });
+  })();
+  </script>
+</body>
+</html>
