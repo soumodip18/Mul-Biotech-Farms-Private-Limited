@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Agri-GIS Soil &amp; Climate Intelligence Dashboard v6.0 (2026 Model) | Mul Biotech Farms</title>
+<meta name="description" content="Mul Biotech Farms Agri-GIS Dashboard v6.0 (2026 Model) — Auto-matching 28 Indian states, live weather, UV index, ISRIC SoilGrids v2.0, CAMS satellite emissions, heat/flood/drought maps, calculation transparency disclaimers, and print report." />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap');
+  :root{
+    --forest-900:#0f2613;
+    --forest-800:#15331a;
+    --forest-700:#1c4221;
+    --forest-600:#2a5c2e;
+    --amber-500:#c9952c;
+    --amber-400:#dab15a;
+    --cream-50:#f6f3ea;
+    --cream-100:#eee8d8;
+    --risk-verylow:#3f8f4f;
+    --risk-low:#7ba33e;
+    --risk-moderate:#c9952c;
+    --risk-high:#c9682c;
+    --risk-critical:#a3322c;
+    --line:#2a5c2e44;
+  }
+  *{box-sizing:border-box;}
+  body{
+    background:var(--forest-900);
+    background-image:
+      radial-gradient(circle at 15% 0%, #1c4221 0%, transparent 45%),
+      radial-gradient(circle at 90% 90%, #1c4221 0%, transparent 40%);
+    font-family:'DM Sans', Georgia, serif;
+    color:var(--cream-50);
+    margin:0; padding:0;
+    min-height:100vh;
+  }
+  .print-only-header{display:none;}
+  .topbar{
+    padding:1.6em 1.4em 1.2em;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+  }
+  .topbar h1{
+    font-family:'Playfair Display', Georgia, serif;
+    font-size:1.7rem;
+    margin:0 0 0.25em;
+    color:var(--cream-50);
+  }
+  .topbar h1 .leaf{color:var(--amber-400);}
+  .version-tag{
+    display:inline-block;
+    font-family:'DM Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.06em;
+    color:var(--forest-900);
+    background:var(--amber-400);
+    padding:0.22em 0.7em;
+    border-radius:99px;
+    margin-top:0.3em;
+    font-weight:700;
+  }
+  .subhead{font-size:0.92rem; color:#cfd9c4; margin-top:0.4em;}
+
+  .container{max-width:1220px; margin:0 auto; padding:1.5em 1.2em 3em;}
+
+  .controls-row{
+    display:flex; flex-wrap:wrap; gap:0.65em;
+    align-items:center; justify-content:center;
+    margin-bottom:1.1em;
+  }
+  select, input, button{
+    font-family:'DM Sans', sans-serif;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--forest-800);
+    color:var(--cream-50);
+    padding:0.6em 0.85em;
+    font-size:0.9rem;
+    outline:none;
+  }
+  select:focus, input:focus, button:focus-visible{
+    border-color:var(--amber-400);
+    box-shadow:0 0 0 2px #c9952c33;
+  }
+  input{width:8.6em;}
+  button{
+    background:var(--amber-500);
+    color:var(--forest-900);
+    font-weight:700;
+    cursor:pointer;
+    border:none;
+    transition:transform 0.12s ease, background 0.15s ease;
+  }
+  button:hover{background:var(--amber-400);}
+  button:active{transform:scale(0.97);}
+  .ghost-btn{
+    background:var(--forest-800);
+    color:var(--cream-100);
+    border:1px solid var(--line);
+    font-weight:500;
+  }
+  .ghost-btn:hover{background:var(--forest-700);}
+  .ghost-btn[aria-pressed="true"]{
+    background:var(--forest-600);
+    border-color:var(--amber-400);
+    color:var(--amber-400);
+  }
+
+  .map-wrap{position:relative; margin-bottom:0.6em;}
+  #map{
+    height:345px; border-radius:14px;
+    border:1px solid var(--line);
+    position:relative;
+    z-index:1;
+  }
+  .map-watermark{
+    position:absolute; pointer-events:none; user-select:none;
+    font-size:2.4em; font-weight:700; color:rgba(255,255,255,0.06);
+    transform:rotate(-24deg); top:38%; left:14%; white-space:nowrap;
+    z-index:400; font-family:'Playfair Display', serif;
+  }
+  .toggle-group{display:flex; gap:0.5em; flex-wrap:wrap; justify-content:center; margin:0.8em 0 1.2em;}
+
+  .source-banner{
+    display:flex; gap:0.5em; align-items:center; justify-content:center;
+    font-family:'DM Mono', monospace; font-size:0.7rem;
+    color:#a8b89c; margin-bottom:1.3em; flex-wrap:wrap;
+  }
+  .badge{
+    font-family:'DM Mono', monospace;
+    font-size:0.62rem; letter-spacing:0.04em;
+    padding:0.2em 0.55em; border-radius:5px;
+    font-weight:600; text-transform:uppercase;
+  }
+  .badge-real{background:#1e4d2b; color:#9fe0ad;}
+  .badge-modelled{background:#4d3f1e; color:#e0c89f;}
+  .badge-estimated{background:#4d2030; color:#e0a3b8;}
+  .badge-auto{background:#1f3d5c; color:#9fd0ff;}
+
+  .panel-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(265px, 1fr));
+    gap:1.1em;
+    margin-bottom:1.25em;
+  }
+  .panel{
+    background:var(--forest-800);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:1.1em 1.2em;
+    break-inside:avoid;
+  }
+  .panel-title{
+    font-family:'DM Mono', monospace;
+    font-size:0.68rem; letter-spacing:0.07em; text-transform:uppercase;
+    color:var(--amber-400);
+    margin:0 0 0.7em;
+    display:flex; justify-content:space-between; align-items:center; gap:0.5em; flex-wrap:wrap;
+  }
+  .kv-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:0.3em 0; border-bottom:1px solid var(--line);
+    font-size:0.89rem; gap:0.6em;
+  }
+  .kv-row:last-child{border-bottom:none;}
+  .kv-row .label{color:#cfd9c4;}
+  .kv-row .value{font-family:'DM Mono', monospace; font-weight:600; color:var(--cream-50); text-align:right;}
+
+  .score-display{display:flex; align-items:baseline; gap:0.45em; margin:0.2em 0 0.6em;}
+  .score-display .num{font-family:'Playfair Display', serif; font-size:2.15rem; font-weight:700; color:var(--amber-400);}
+  .score-display .den{font-size:0.93rem; color:#a8b89c;}
+  .risk-pill{
+    display:inline-block; padding:0.25em 0.78em; border-radius:99px;
+    font-weight:700; font-size:0.8rem; color:#0f1a0f; background:var(--risk-moderate);
+  }
+  .full-width{grid-column:1/-1;}
+
+  .wide-panels{display:grid; grid-template-columns:1.3fr 1fr; gap:1.1em; margin-bottom:1.25em;}
+  @media(max-width:860px){.wide-panels{grid-template-columns:1fr;}}
+
+  .bar-wrap{margin:0.35em 0 0.52em;}
+  .bar-head{display:flex; justify-content:space-between; font-size:0.81rem; margin-bottom:0.2em; color:#cfd9c4;}
+  .bar-track{height:7px; background:#0b1c0e; border-radius:99px; overflow:hidden;}
+  .bar-fill{height:100%; background:var(--amber-400); border-radius:99px; transition:width 0.35s ease;}
+
+  .timeframe-tabs{display:flex; gap:0.4em; margin-bottom:0.7em; flex-wrap:wrap;}
+  .tf-btn{
+    font-size:0.78rem; padding:0.35em 0.8em; background:var(--forest-900);
+    border:1px solid var(--line); color:#cfd9c4; border-radius:8px; cursor:pointer;
+  }
+  .tf-btn[aria-pressed="true"]{background:var(--amber-500); color:var(--forest-900); border-color:var(--amber-500);}
+
+  table.data-table{width:100%; border-collapse:collapse; font-size:0.85rem;}
+  table.data-table th{
+    text-align:left; font-weight:600; color:var(--amber-400);
+    font-family:'DM Mono', monospace; font-size:0.71rem; text-transform:uppercase;
+    padding:0.45em 0.5em; border-bottom:1px solid var(--line);
+  }
+  table.data-table td{
+    padding:0.42em 0.5em; border-bottom:1px solid var(--line); color:var(--cream-50); vertical-align:top;
+  }
+  table.data-table td.mono{font-family:'DM Mono', monospace; white-space:nowrap;}
+  table.soil-table{width:100%; border-collapse:collapse;}
+  table.soil-table th{text-align:left; font-weight:500; color:#a8b89c; font-size:0.84rem; padding:0.3em 0; border-bottom:1px solid var(--line);}
+  table.soil-table td{text-align:right; font-family:'DM Mono', monospace; font-weight:600; font-size:0.87rem; padding:0.3em 0; border-bottom:1px solid var(--line);}
+
+  .note-box{
+    margin-top:0.65em; padding:0.62em 0.82em; border-radius:8px;
+    background:#0f2613; border:1px solid var(--line); font-size:0.82rem; color:#d7e2ce; line-height:1.45;
+  }
+  .formula-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:0.8em;
+  }
+  .formula-card{
+    background:#0f2613; border:1px solid var(--line); border-radius:10px; padding:0.75em 0.9em; font-size:0.82rem; line-height:1.45; color:#d7e2ce;
+  }
+  .formula-card strong{color:var(--amber-400); font-family:'DM Mono', monospace; font-size:0.76rem; display:block; margin-bottom:0.25em;}
+
+  .footer-disclaimer{
+    font-size:0.78rem; color:#a8b89c; background:var(--forest-800);
+    border:1px solid var(--line); border-radius:12px; padding:0.95em 1.15em;
+    margin-top:1em; text-align:center; line-height:1.5;
+  }
+  .footer-disclaimer a{color:var(--amber-400);}
+  .data-source-line{font-family:'DM Mono', monospace; font-size:0.68rem; color:#8a9a7e; margin-top:0.45em;}
+  .timestamp-line{font-size:0.7rem; color:#7d8d72; margin-top:0.3em;}
+  .loading-text{color:#8a9a7e; font-style:italic; font-size:0.88rem;}
+
+  @media(max-width:780px){
+    #map{height:250px;}
+    .topbar h1{font-size:1.35rem;}
+  }
+
+  @media print{
+    body{background:#fff !important; color:#111 !important; font-size:9.5pt;}
+    .topbar, .controls-row, .toggle-group, .source-banner, .timeframe-tabs, .map-watermark{display:none !important;}
+    .print-only-header{
+      display:block !important;
+      border-bottom:2px solid #1c4221;
+      padding-bottom:0.5em;
+      margin-bottom:0.8em;
+    }
+    .print-only-header h2{margin:0; font-family:'Playfair Display', Georgia, serif; color:#1c4221;}
+    .print-only-header .meta{font-family:'DM Mono', monospace; font-size:8pt; color:#444; margin-top:0.25em;}
+    .container{max-width:100%; padding:0.2cm 0.3cm;}
+    #map{height:210px !important; border:1px solid #999 !important;}
+    .panel, .formula-card{
+      background:#fff !important;
+      border:1px solid #bbb !important;
+      color:#111 !important;
+      margin-bottom:0.6em;
+      page-break-inside:avoid;
+    }
+    .panel-title, .formula-card strong{color:#1c4221 !important;}
+    .kv-row{border-bottom:1px solid #ddd !important;}
+    .kv-row .label, .data-source-line, .bar-head{color:#333 !important;}
+    .kv-row .value, .score-display .num, table.data-table td, table.soil-table td{color:#111 !important;}
+    table.data-table th{color:#1c4221 !important; border-bottom:1px solid #999 !important;}
+    table.data-table td, table.soil-table th, table.soil-table td{border-bottom:1px solid #ddd !important;}
+    .bar-track{background:#e5e5e5 !important;}
+    .bar-fill{background:#1c4221 !important;}
+    .note-box{background:#f5f5f5 !important; border:1px solid #ccc !important; color:#222 !important;}
+    .badge{border:1px solid #666; background:#f2f2f2 !important; color:#111 !important;}
+    .footer-disclaimer{background:#f7f7f7 !important; color:#333 !important; border:1px solid #ccc !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1><span class="leaf">🌿</span> Mul Biotech Farms — Agri-GIS Intelligence Dashboard</h1>
+  <span class="version-tag">v6.0 · 2026 Model · 28-State Auto-Match</span>
+  <div class="subhead">Live weather, UV index, SoilGrids v2.0, CAMS satellite emissions, auto-matched state agronomy &amp; transparent calculation methodology</div>
+</header>
+
+<div class="container">
+
+  <div class="print-only-header">
+    <h2>Mul Biotech Farms — Parcel Agri-GIS Assessment Report (v6.0 · 2026 Model)</h2>
+    <div class="meta" id="printMetaLine">Generated: – | Coordinates: – | Matched State: – | Overall Report Reliability: –</div>
+  </div>
+
+  <div class="controls-row" role="search" aria-label="Location selector">
+    <select id="stateSelect" aria-label="State override or auto-match">
+      <option value="">State: Auto-match from coordinates</option>
+    </select>
+    <input id="latInput" type="number" step="0.0001" placeholder="Latitude" value="22.7256" aria-label="Latitude"/>
+    <input id="lonInput" type="number" step="0.0001" placeholder="Longitude" value="88.3526" aria-label="Longitude"/>
+    <button id="fetchBtn">📍 Fetch live data</button>
+    <button id="printBtn" class="ghost-btn" onclick="window.print()">🖨️ Print Report</button>
+    <button id="exportBtn" class="ghost-btn">⬇️ Export JSON</button>
+  </div>
+
+  <div class="map-wrap">
+    <section id="map" aria-label="Interactive farm map"></section>
+    <div class="map-watermark">Mul Biotech Farms © 2026</div>
+  </div>
+
+  <div class="toggle-group" role="group" aria-label="Map layer toggles">
+    <button id="btnSatellite" class="ghost-btn" aria-pressed="false">🛰️ Satellite</button>
+    <button id="btnNDVI" class="ghost-btn" aria-pressed="false">🌿 NDVI (MODIS)</button>
+    <button id="btnLST" class="ghost-btn" aria-pressed="false">🔥 Heat Map (LST + Thermal)</button>
+    <button id="btnFlood" class="ghost-btn" aria-pressed="false">🌊 Flood Risk Map</button>
+    <button id="btnDrought" class="ghost-btn" aria-pressed="false">🌵 Drought Risk Map</button>
+  </div>
+
+  <div class="source-banner">
+    <span>2026 Integrated Stack:</span>
+    <span class="badge badge-auto">28-State Auto-Match</span>
+    <span class="badge badge-real">Open-Meteo Weather &amp; Soil</span>
+    <span class="badge badge-real">Open-Meteo CAMS Emissions</span>
+    <span class="badge badge-real">ISRIC SoilGrids v2.0</span>
+    <span class="badge badge-real">NASA GIBS MODIS</span>
+  </div>
+
+  <!-- LOCATION & AUTO-MATCHED STATE -->
+  <div class="panel-grid">
+    <article class="panel full-width">
+      <div class="panel-title">📍 Parcel Location &amp; Auto-Matched State Context <span class="badge badge-auto" id="stateMatchBadge">AUTO-MATCHING…</span></div>
+      <div id="address" class="loading-text">Click anywhere on the map or enter coordinates to analyze.</div>
+      <div id="stateContextGrid" class="panel-grid" style="margin-top:0.8em; margin-bottom:0; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));">
+        <div class="note-box" style="margin-top:0;"><strong>Agro-Climatic Zones</strong><br><span id="sc_zones">–</span></div>
+        <div class="note-box" style="margin-top:0;"><strong>Irrigation Mix</strong><br><span id="sc_irrigation">–</span></div>
+        <div class="note-box" style="margin-top:0;"><strong>Key Sustainability Concerns</strong><br><span id="sc_concerns">–</span></div>
+        <div class="note-box" style="margin-top:0;"><strong>Major Crops &amp; Focus Area</strong><br><span id="sc_crops">–</span></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- WEATHER + SOIL + ET0 + VPD -->
+  <div class="panel-grid">
+    <div class="panel">
+      <div class="panel-title">🌤️ Live Weather &amp; UV Index <span class="badge badge-real" id="weatherBadge">LIVE</span></div>
+      <div class="kv-row"><span class="label">Temperature</span><span class="value" id="w_temp">–</span></div>
+      <div class="kv-row"><span class="label">Humidity</span><span class="value" id="w_humidity">–</span></div>
+      <div class="kv-row"><span class="label">Rainfall (current / 7-day)</span><span class="value" id="w_rain">–</span></div>
+      <div class="kv-row"><span class="label">Cloud cover</span><span class="value" id="w_cloud">–</span></div>
+      <div class="kv-row"><span class="label">Wind speed / dir</span><span class="value" id="w_wind">–</span></div>
+      <div class="kv-row"><span class="label">Pressure (MSL)</span><span class="value" id="w_pressure">–</span></div>
+      <div class="kv-row"><span class="label">UV index (now / clear sky)</span><span class="value" id="w_uv">–</span></div>
+      <div class="kv-row"><span class="label">Daily max UV index</span><span class="value" id="w_uv_max">–</span></div>
+      <div style="margin-top:0.55em; display:flex; align-items:center; justify-content:space-between; gap:0.5em; flex-wrap:wrap;">
+        <span id="uvPill" class="risk-pill">UV: –</span>
+        <span style="font-size:0.78rem; color:#cfd9c4;" id="uvAdvisory">–</span>
+      </div>
+      <div class="data-source-line" id="weather_ts">Source: Open-Meteo Forecast API</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🌱 Live Soil Moisture &amp; Temp <span class="badge badge-real">MODELLED</span></div>
+      <div class="kv-row"><span class="label">Moisture 0–1 cm</span><span class="value" id="sm_0_1">–</span></div>
+      <div class="kv-row"><span class="label">Moisture 1–3 cm</span><span class="value" id="sm_1_3">–</span></div>
+      <div class="kv-row"><span class="label">Moisture 3–9 cm</span><span class="value" id="sm_3_9">–</span></div>
+      <div class="kv-row"><span class="label">Moisture 9–27 cm</span><span class="value" id="sm_9_27">–</span></div>
+      <div class="kv-row"><span class="label">Temp at surface (0 cm)</span><span class="value" id="st_0">–</span></div>
+      <div class="kv-row"><span class="label">Temp at 6 cm</span><span class="value" id="st_6">–</span></div>
+      <div class="kv-row"><span class="label">Temp at 18 cm</span><span class="value" id="st_18">–</span></div>
+      <div class="kv-row"><span class="label">Temp at 54 cm</span><span class="value" id="st_54">–</span></div>
+      <div class="data-source-line">Source: Open-Meteo Land/Soil Model</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">💧 Irrigation Demand (ET₀) <span class="badge badge-modelled">MODELLED</span></div>
+      <div class="score-display">
+        <span class="num" id="et0Value">–</span><span class="den">mm/day</span>
+      </div>
+      <div id="et0Class" class="risk-pill">Calculating…</div>
+      <div class="kv-row" style="margin-top:0.8em;"><span class="label">Advisory</span><span class="value" id="irrigationAdvisory">–</span></div>
+      <div class="data-source-line">Simplified Hargreaves/wind proxy from live temp, RH &amp; wind</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🥀 Plant Stress (VPD) <span class="badge badge-modelled">MODELLED</span></div>
+      <div class="score-display">
+        <span class="num" id="vpdValue">–</span><span class="den">kPa</span>
+      </div>
+      <div id="vpdZone" class="risk-pill">Calculating…</div>
+      <div class="kv-row" style="margin-top:0.8em;"><span class="label">Crop stress score</span><span class="value" id="cropStressScore">–</span></div>
+      <div class="data-source-line">Tetens equation using live temperature &amp; relative humidity</div>
+    </div>
+  </div>
+
+  <!-- AUTOMATIC SOILGRIDS PROFILE + CALCULATED FERTILITY -->
+  <div class="wide-panels">
+    <div class="panel">
+      <div class="panel-title">🧪 Automatic Soil Profile <span class="badge badge-estimated" id="soilSourceBadge">FETCHING…</span></div>
+      <table class="soil-table"><tbody id="soilTableBody"><tr><td colspan="2" class="loading-text">Loading SoilGrids v2.0…</td></tr></tbody></table>
+      <div class="data-source-line" id="soilSourceNote">Source: ISRIC SoilGrids v2.0 (0–15 cm depth mean) with 28-state 2026 baseline fallback.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🌾 Calculated Soil Fertility Index (SFI) <span class="badge badge-modelled">CALCULATED</span></div>
+      <div class="score-display">
+        <span class="num" id="sfiScore">–</span><span class="den">/ 100 · Grade <strong id="sfiGrade" style="color:var(--cream-50);">–</strong></span>
+      </div>
+      <div id="sfiBars"></div>
+      <div class="note-box" id="sfiAdvice">Waiting for soil profile…</div>
+    </div>
+  </div>
+
+  <!-- SATELLITE EMISSIONS & AIR QUALITY (CAMS) -->
+  <div class="panel-grid">
+    <article class="panel full-width">
+      <div class="panel-title">🛰️ Satellite Emissions &amp; Air Quality (CAMS Assimilated) <span class="badge badge-real" id="aqBadge">LIVE</span></div>
+      <div class="panel-grid" style="margin-bottom:0.4em;">
+        <div>
+          <div class="kv-row"><span class="label">Methane (CH₄)</span><span class="value" id="aq_ch4">–</span></div>
+          <div class="kv-row"><span class="label">Carbon Dioxide (CO₂)</span><span class="value" id="aq_co2">–</span></div>
+          <div class="kv-row"><span class="label">Nitrogen Dioxide (NO₂)</span><span class="value" id="aq_no2">–</span></div>
+        </div>
+        <div>
+          <div class="kv-row"><span class="label">Carbon Monoxide (CO)</span><span class="value" id="aq_co">–</span></div>
+          <div class="kv-row"><span class="label">Sulfur Dioxide (SO₂)</span><span class="value" id="aq_so2">–</span></div>
+          <div class="kv-row"><span class="label">Ozone (O₃)</span><span class="value" id="aq_o3">–</span></div>
+        </div>
+        <div>
+          <div class="kv-row"><span class="label">PM2.5 / PM10</span><span class="value" id="aq_pm">–</span></div>
+          <div class="kv-row"><span class="label">Aerosol Optical Depth (550nm)</span><span class="value" id="aq_aod">–</span></div>
+          <div class="kv-row"><span class="label">Dust</span><span class="value" id="aq_dust">–</span></div>
+        </div>
+        <div>
+          <div class="kv-row"><span class="label">US AQI / European AQI</span><span class="value" id="aq_aqi">–</span></div>
+          <div class="kv-row"><span class="label">Indicative Carbon Potential</span><span class="value" id="carbonPotential">–</span></div>
+          <div class="kv-row"><span class="label">Verra Framework Alignment</span><span class="value" style="font-size:0.78rem;">VM0042 v2.1 / VM0044 / VM0047 v1.1</span></div>
+        </div>
+      </div>
+      <div class="data-source-line">Source: Open-Meteo Air Quality API (CAMS global atmospheric composition &amp; satellite data).</div>
+    </article>
+  </div>
+
+  <!-- TRENDS + CROP SUITABILITY -->
+  <div class="wide-panels">
+    <div class="panel">
+      <div class="panel-title">📈 Forecast &amp; Historical Trends <span class="badge badge-real">REAL</span></div>
+      <div class="timeframe-tabs" role="group" aria-label="Forecast timeframe">
+        <button class="tf-btn" data-range="7" aria-pressed="true">7 day</button>
+        <button class="tf-btn" data-range="14" aria-pressed="false">14 day</button>
+        <button class="tf-btn" data-range="30" aria-pressed="false">30 day</button>
+        <button class="tf-btn" data-range="hist1y" aria-pressed="false">1yr history</button>
+      </div>
+      <canvas id="trendsChart" height="110" role="img" aria-label="Rainfall and temperature trend chart"></canvas>
+      <div class="data-source-line" id="trendsSourceLine">Source: Open-Meteo Forecast API</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🌾 Crop Suitability &amp; Seasonal Fit</div>
+      <div id="recommendation" class="loading-text">Evaluating soil &amp; climate…</div>
+      <div class="kv-row" style="margin-top:0.6em;"><span class="label">Risk level</span><span class="value" id="cropRiskLevel">–</span></div>
+      <div class="kv-row"><span class="label">Expected performance</span><span class="value" id="cropPerformance">–</span></div>
+      <div class="kv-row"><span class="label">Soil texture class</span><span class="value" id="cropTexture">–</span></div>
+    </div>
+  </div>
+
+  <!-- EXECUTIVE KPI BOARD -->
+  <div class="panel-grid">
+    <article class="panel full-width">
+      <div class="panel-title">📊 Executive KPI Board (2026 Model)</div>
+      <div class="panel-grid" style="margin-bottom:0;">
+        <div>
+          <div class="kv-row"><span class="label">Farm health score</span></div>
+          <div class="score-display"><span class="num" id="farmHealthScore">–</span><span class="den">/ 100</span></div>
+        </div>
+        <div>
+          <div class="kv-row"><span class="label">Report reliability index</span></div>
+          <div class="score-display"><span class="num" id="reliabilityOverall">–</span><span class="den">%</span></div>
+        </div>
+        <div>
+          <div class="kv-row"><span class="label">Climate risk</span></div>
+          <div id="climateRiskPill" class="risk-pill" style="margin-top:0.4em;">–</div>
+        </div>
+        <div>
+          <div class="kv-row"><span class="label">Flood risk</span></div>
+          <div id="floodRiskPill" class="risk-pill" style="margin-top:0.4em;">–</div>
+        </div>
+        <div>
+          <div class="kv-row"><span class="label">Drought risk</span></div>
+          <div id="droughtRiskPill" class="risk-pill" style="margin-top:0.4em;">–</div>
+        </div>
+        <div>
+          <div class="kv-row"><span class="label">Project coordinates</span></div>
+          <div class="value" id="projCoords" style="font-family:'DM Mono',monospace; margin-top:0.4em;">–</div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- REPORT RELIABILITY SCORECARD -->
+  <div class="panel-grid">
+    <article class="panel full-width">
+      <div class="panel-title">🛡️ How Much Can This Report Be Relied On? (Confidence Scorecard)</div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Data Domain</th>
+              <th>Source Used (This Run)</th>
+              <th>Typical Reliability</th>
+              <th>Recommended Verification</th>
+            </tr>
+          </thead>
+          <tbody id="reliabilityTableBody">
+            <tr><td colspan="4" class="loading-text">Run a data fetch to calculate reliability…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+
+  <!-- CALCULATION METHODOLOGY & TRANSPARENCY DISCLAIMER -->
+  <div class="panel-grid">
+    <article class="panel full-width">
+      <div class="panel-title">📘 Transparency Guide: Meaning of Calculations, Formulas &amp; Limitations</div>
+      <div class="formula-grid">
+        <div class="formula-card">
+          <strong>Soil Fertility Index (SFI, 0–100)</strong>
+          Weighted composite: <b>25%</b> pH optimality (6.0–7.5 ideal), <b>28%</b> Soil Organic Carbon (SOC% scaled to 1.2%), <b>20%</b> Available Nitrogen (scaled to 350 kg/ha), <b>15%</b> CEC (scaled to 28 cmol(c)/kg), and <b>12%</b> Texture balance (clay 18–38% optimal). Letter grades: A+ (≥85), A (75–84), B (65–74), C (50–64), D (&lt;50).
+        </div>
+        <div class="formula-card">
+          <strong>Vapor Pressure Deficit (VPD, kPa)</strong>
+          Calculated via the Tetens equation: <code>SVP = 0.6108 × exp((17.27 × T)/(T + 237.3))</code>, then <code>VPD = SVP × (1 − RH/100)</code>. Below 0.8 kPa is minimal transpiration stress; 0.8–1.5 kPa is mild/optimal; above 2.2 kPa indicates severe stomatal stress.
+        </div>
+        <div class="formula-card">
+          <strong>Irrigation Demand Proxy (ET₀, mm/day)</strong>
+          Simplified Hargreaves/wind proxy: <code>0.0023 × (T + 17.8) × √(max(1, 40 − RH)) × (1 + wind_ms/10)</code>. Use as a directional planning signal; full FAO-56 Penman-Monteith requires net solar radiation and daily site min/max sensors.
+        </div>
+        <div class="formula-card">
+          <strong>Heat, Flood &amp; Drought Risk Heatmaps</strong>
+          Rendered locally via Leaflet.heat around the parcel center. Heat intensity scales with temperature; Flood scales with 7-day rainfall + surface soil moisture (0–1 cm); Drought scales with ET₀ + low root-zone moisture (9–27 cm). Does not replace LiDAR DEM/drainage surveys.
+        </div>
+        <div class="formula-card">
+          <strong>Carbon Sequestration &amp; MRV Screening</strong>
+          Indicative ranges aligned with Verra <b>VM0042 v2.1</b> (agricultural land management), <b>VM0044</b> (biochar), and <b>VM0047 v1.1</b> (ARR/agroforestry). Actual VCUs cannot be issued from remote dashboards alone; third-party VVB validation and baseline lab SOC sampling are required.
+        </div>
+        <div class="formula-card">
+          <strong>28-State Auto-Matching System</strong>
+          Reverse-geocodes parcel coordinates via OpenStreetMap Nominatim and matches the returned state name against all 28 embedded state profiles compiled from the Mul Biotech State Assessment Workbook. You can override the matched state manually at any time using the dropdown above.
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="footer-disclaimer">
+    <b>Mul Biotech Farms · Agri-GIS v6.0 (2026 Model).</b> Weather, UV index, soil moisture/temperature, and atmospheric emissions are live model outputs from Open-Meteo (Forecast, Historical Archive &amp; CAMS Air Quality APIs).
+    Soil properties query ISRIC SoilGrids v2.0 (250 m resolution) with fallback to the 2026 28-state baseline. All calculated scores, risk maps, and carbon estimates are indicative planning tools—not a substitute for accredited laboratory soil testing, agronomic consultation, or VVB carbon audits.
+    Contact: <a href="mailto:mulbiotechfarms@gmail.com">mulbiotechfarms@gmail.com</a>
+    <div class="timestamp-line" id="globalTimestamp"></div>
+  </div>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STATE_PROFILES_2026 = {"maharashtra": {"name": "Maharashtra", "soil": {"soilType": "Black (Vertisol)", "pH": 7.3, "OC": 0.5, "N": 260, "cec": 34, "clay": 38, "silt": 30, "sand": 32, "bdod": 1.34, "texture": "Clay Loam"}, "zones": "National Cultivation Leadership", "crops": "Food Crops: Rice, Jowar, Bajra, Wheat, Maize | Pulses: Tur, Mung, Urad, Gram | Cash Crops: Sugarcane, Cotton, Soybean, Turmeric | Fruits: Alphonso Mangoes, Bananas, Grapes, Oranges, Cashews", "irrigation": "Crop | Per Litre | Low/Medium/High", "concerns": "Soil and Biodiversity Degradation", "focus": "Climate-resilient agriculture, soil health, diversification"}, "gujarat": {"name": "Gujarat", "soil": {"soilType": "Black / Alluvial", "pH": 7.8, "OC": 0.42, "N": 235, "cec": 22, "clay": 26, "silt": 28, "sand": 46, "bdod": 1.42, "texture": "Loam"}, "zones": "Gujarat Regional Agro-Climatic Zone", "crops": "Food Crops: Wheat, Rice, Bajra, Maize | Pulses: Gram, Tur, Moong, Urad | Cash Crops: Cotton, Groundnut, Tobacco | Oilseeds: Groundnut, Castor, Sesame | Horticulture: Mango, Banana, Onion | Spices: Cumin, Coriander, Fennel | Fodder: Lucerne, Sorghum fodder", "irrigation": "Strong Allied Sectors:", "concerns": "Climate variability, groundwater stress, soil organic carbon decline", "focus": "Climate-resilient agriculture, soil health, diversification"}, "rajasthan": {"name": "Rajasthan", "soil": {"soilType": "Aridisol", "pH": 8.2, "OC": 0.32, "N": 210, "cec": 10, "clay": 10, "silt": 18, "sand": 72, "bdod": 1.52, "texture": "Sandy Loam"}, "zones": "Rajasthan Regional Agro-Climatic Zone", "crops": "Food Crops: Bajra, Wheat, Maize, Barley, Jowar | Oilseeds: Rapeseed and Mustard, Soyabean, Groundnut | Pulses: Gram, Moong, Urad, Moth Beans | Cash Crops: Guar, Cotton, Sugarcane | Spices: Coriander, Cumin, Fenugreek | Fruits and Vegetables: Onion, Potato, Tomato, Pomogranet, Kinnow", "irrigation": "Rajasthan receives very low and irregular rainfall, making agriculture highly dependent on monsoons. Frequent droughts and dry conditions reduce crop productivity and increase the risk of crop failure. | Excessive use of tube wells and borewells for irrigation", "concerns": "Climate variability, groundwater stress, soil organic carbon decline", "focus": "Climate-resilient agriculture, soil health, diversification"}, "uttarakhand": {"name": "Uttarakhand", "soil": {"soilType": "Mountain / Brown Forest", "pH": 5.9, "OC": 1.15, "N": 295, "cec": 16, "clay": 22, "silt": 36, "sand": 42, "bdod": 1.26, "texture": "Loam"}, "zones": "Uttarakhand Regional Agro-Climatic Zone", "crops": "Food Crops: Wheat, Rice and Maize | Traditional Millets: Mandua and Jhangora | Cash Crops: Tea and Sugarcane | Pulses and Oilseeds: Masoor, Urad, Kulthi, Mustard, Rapeseend and Soyabean | Horticulture: Walnuts, Apples, Peaches, Plums, Litchi, Mango, Potato, Onion, Tomato, Peas, Cabbage and Cauliflow", "irrigation": "Crop | Per Litre | Low/Medium/High", "concerns": "Climate variability, groundwater stress, soil organic carbon decline", "focus": "Climate-resilient agriculture, soil health, diversification"}, "jharkhand": {"name": "Jharkhand", "soil": {"soilType": "Red / Laterite", "pH": 5.8, "OC": 0.55, "N": 240, "cec": 13, "clay": 24, "silt": 28, "sand": 48, "bdod": 1.39, "texture": "Sandy Clay Loam"}, "zones": "Government Support & Infrastructure: | Soil & Water Conservation:", "crops": "https://www.sameti.org/state_profile.php", "irrigation": "Small and Fragmented Landholdings: | Soil Degradation and Fertility Issues: | Lack of Market Accces: | Credit and Financial Barriers: | Low Adoption of Technology: | Climate Vulnerability:", "concerns": "Less than 12% of cultivable land is irrigated. Farmers depend mostly on erratic monsoon rains. Lack of canals, check dams, and water harvesting structures. | Average landholding size is below 1 hectare. Difficult to adopt modern mechanization and large-scale f", "focus": "Climate-resilient agriculture, soil health, diversification"}, "manipur": {"name": "Manipur", "soil": {"soilType": "Red / Alluvial Valley", "pH": 5.4, "OC": 1.28, "N": 310, "cec": 15, "clay": 28, "silt": 34, "sand": 38, "bdod": 1.24, "texture": "Clay Loam"}, "zones": "Organic Farming Potential: | High-Value Horticultural Yields: | Strategic Trade Location: | Integrated Farming Adaptability:", "crops": "Food Crops: Rice and Maize | Spice and Cash Crops: Ginger, Tumeric and Umorok (chilli) | Fruits and Vegetables: Pineapple, passion fruit, cabbages, cauliflowers, tomatoes, peas, and various gourds (pumpkin, bottle gourd, ridge gourd, cucumber) | Pulses and Oilseeds: Arhar, urad, cowpea, broad beans,", "irrigation": "Soil Erosion and Land Degradation: | Climate Variability and Natural Disasters: | Small and Fragmented Landholdings: | Poor Market and Transportation Infrastructure:", "concerns": "Climate variability, groundwater stress, soil organic carbon decline", "focus": "Climate-resilient agriculture, soil health, diversification"}, "meghalaya": {"name": "Meghalaya", "soil": {"soilType": "Acidic Red / Laterite", "pH": 5.1, "OC": 1.45, "N": 320, "cec": 14, "clay": 30, "silt": 30, "sand": 40, "bdod": 1.22, "texture": "Clay Loam"}, "zones": "Meghalaya Regional Agro-Climatic Zone", "crops": "Food Crops: Rice and Maize | Spice and Cash Crops: Ginger Turmeric Black Pepper Arecanut | Fruits and Vegetables: Pineapple Khasi Mandarin Orange Banana Jackfruit Cabbage Cauliflower Tomato Potato | Pulses and Oilseeds: Cowpea Rajma (Kidney Bean) Soybean Groundnut Mustard", "irrigation": "Crop | Per Litre | Low/Medium/High", "concerns": "High Production and Labor Costs: | Land Degradation & Shrinking Jhum Cycles: | Post-Harvest and Market Connectivity Issues: | Inadequate Risk Mitigation:", "focus": "Climate-resilient agriculture, soil health, diversification"}, "karnataka": {"name": "Karnataka", "soil": {"soilType": "Red / Black", "pH": 6.7, "OC": 0.52, "N": 255, "cec": 15, "clay": 22, "silt": 32, "sand": 46, "bdod": 1.4, "texture": "Loam"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "crops": "Food Crops | Pulses | Cash Crops | Commercial Crops | Fruits & Horticulture | Export-Oriented Crops", "irrigation": "Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "concerns": "Main Focus Area", "focus": "Key Sustainability Concern | Main Focus Area"}, "tamil_nadu": {"name": "Tamil Nadu", "soil": {"soilType": "Vertisol / Red", "pH": 7.8, "OC": 0.54, "N": 245, "cec": 28, "clay": 40, "silt": 26, "sand": 34, "bdod": 1.38, "texture": "Clay"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "crops": "Food Crops | Pulses | Cash Crops | Commercial Crops | Fruits & Horticulture", "irrigation": "Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "concerns": "Main Focus Area", "focus": "Key Sustainability Concern | Main Focus Area"}, "andhra_pradesh": {"name": "Andhra Pradesh", "soil": {"soilType": "Red / Delta Alluvial", "pH": 6.9, "OC": 0.43, "N": 235, "cec": 14, "clay": 20, "silt": 24, "sand": 56, "bdod": 1.44, "texture": "Sandy Loam"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "crops": "Food Crops | Pulses | Commercial Crops | Oilseeds | Fruits & Horticulture", "irrigation": "Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "concerns": "Main Focus Area", "focus": "Key Sustainability Concern | Main Focus Area"}, "telangana": {"name": "Telangana", "soil": {"soilType": "Red / Black", "pH": 7.2, "OC": 0.45, "N": 240, "cec": 18, "clay": 26, "silt": 26, "sand": 48, "bdod": 1.41, "texture": "Sandy Clay Loam"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "crops": "Food Crops | Pulses | Commercial Crops | Oilseeds | Fruits & Horticulture", "irrigation": "Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "concerns": "Main Focus Area", "focus": "Key Sustainability Concern | Main Focus Area"}, "odisha": {"name": "Odisha", "soil": {"soilType": "Red / Coastal Alluvial", "pH": 6.0, "OC": 0.62, "N": 260, "cec": 15, "clay": 26, "silt": 34, "sand": 40, "bdod": 1.37, "texture": "Loam"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "crops": "Food Crops | Pulses | Commercial Crops | Oilseeds | Fruits & Horticulture", "irrigation": "Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "concerns": "Main Focus Area", "focus": "Key Sustainability Concern | Main Focus Area"}, "kerala": {"name": "Kerala", "soil": {"soilType": "Laterite", "pH": 5.7, "OC": 1.15, "N": 225, "cec": 14, "clay": 36, "silt": 18, "sand": 46, "bdod": 1.28, "texture": "Sandy Clay"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "crops": "Food Crops | Plantation Crops | Spices | Commercial Crops | Fruits & Horticulture", "irrigation": "Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "concerns": "Main Focus Area", "focus": "Key Sustainability Concern | Main Focus Area"}, "arunachal_pradesh": {"name": "Arunachal Pradesh", "soil": {"soilType": "Mountain / Acidic Forest", "pH": 5.2, "OC": 1.5, "N": 315, "cec": 16, "clay": 24, "silt": 36, "sand": 40, "bdod": 1.21, "texture": "Loam"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "crops": "Food Crops | Pulses | Cash Crops | Commercial Crops | Fruits & Horticulture", "irrigation": "Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "concerns": "Main Focus Area", "focus": "Key Sustainability Concern | Main Focus Area"}, "goa": {"name": "Goa", "soil": {"soilType": "Laterite / Coastal Khazan", "pH": 5.6, "OC": 0.95, "N": 250, "cec": 15, "clay": 32, "silt": 24, "sand": 44, "bdod": 1.32, "texture": "Clay Loam"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "crops": "Food Crops | Pulses | Cash Crops | Plantation Crops | Fruits & Horticulture | Spices", "irrigation": "Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "concerns": "Main Focus Area", "focus": "Key Sustainability Concern | Main Focus Area"}, "punjab": {"name": "Punjab", "soil": {"soilType": "Alluvial", "pH": 7.4, "OC": 0.72, "N": 320, "cec": 16, "clay": 20, "silt": 44, "sand": 36, "bdod": 1.36, "texture": "Loam"}, "zones": "Punjab Regional Agro-Climatic Zone", "crops": "Category | Crops | Reason", "irrigation": "Horticulture | Kinnow (Mandarin), Potato, Guava, Muskmelon | Grown due to rising demand, food-processing facilities, and favorable local conditions. Promoted heavily under crop-diversification programs to reduce groundwater stress and paddy dependence.", "concerns": "Climate variability, groundwater stress, soil organic carbon decline", "focus": "Climate-resilient agriculture, soil health, diversification"}, "haryana": {"name": "Haryana", "soil": {"soilType": "Alluvial / Semi-Arid", "pH": 7.7, "OC": 0.55, "N": 285, "cec": 15, "clay": 18, "silt": 40, "sand": 42, "bdod": 1.4, "texture": "Loam"}, "zones": "Haryana functions as a core part of India’s rice-wheat belt, characterized by high irrigation coverage, farm mechanization, and market procurement access. Of the state's total geographical area of approximately 4.42 million hectares, nearly 83.15% is cultivabl", "crops": "Category | Crops", "irrigation": "This highly intensive agricultural system is sustained because 84% of the sown area is irrigated through canals and tubewells; however, buffering erratic monsoons with continuous groundwater extraction has driven a substantial fall in regional water tables.", "concerns": "Climate variability, groundwater stress, soil organic carbon decline", "focus": "Climate-resilient agriculture, soil health, diversification"}, "madhya_pradesh": {"name": "Madhya Pradesh", "soil": {"soilType": "Black (Vertisol) / Alluvial", "pH": 7.4, "OC": 0.52, "N": 260, "cec": 30, "clay": 38, "silt": 30, "sand": 32, "bdod": 1.35, "texture": "Clay Loam"}, "zones": "Madhya Pradesh Regional Agro-Climatic Zone", "crops": "Crop Category | Listed Crops", "irrigation": "The agrarian system exhibits acute groundwater stress, with 68.51% of its 115.35 lakh irrigated hectares entirely dependent on tube wells and dug wells.", "concerns": "Cultivation remains highly vulnerable due to structural fragmentation (75.56% small and marginal farmers), monocropping patterns, and extreme dependency on Minimum Support Price (MSP) procurements.", "focus": "Climate-resilient agriculture, soil health, diversification"}, "assam": {"name": "Assam", "soil": {"soilType": "Brahmaputra Alluvial", "pH": 5.4, "OC": 1.08, "N": 295, "cec": 16, "clay": 26, "silt": 42, "sand": 32, "bdod": 1.29, "texture": "Loam"}, "zones": "Assam Regional Agro-Climatic Zone", "crops": "Crop Category | Specific Crop Varieties", "irrigation": "Micro-irrigation systems cover only 0.72% of the net sown area due to high capital costs and the lack of reliable electrical grid connections.", "concerns": "Climate variability, groundwater stress, soil organic carbon decline", "focus": "Climate-resilient agriculture, soil health, diversification"}, "chhattisgarh": {"name": "Chhattisgarh", "soil": {"soilType": "Red-Yellow / Clay (Kanhar)", "pH": 6.2, "OC": 0.58, "N": 250, "cec": 17, "clay": 30, "silt": 32, "sand": 38, "bdod": 1.37, "texture": "Clay Loam"}, "zones": "Chhattisgarh covers a geographical area of approximately 138 lakh hectares, characterized by tropical climates and toposequence soils ranging from light, low-retention Bhata and Tikra (alfisols/entisols) to heavy, water-retaining Kanhar and Dorsa clays. Mean a", "crops": "Paddy (Rice), Wheat, Maize, Barley", "irrigation": "Only about 36% of the state's agricultural land is currently under irrigation, leaving the vast majority dependent on the southwest monsoon. Of the irrigated portion, 66% relies on canal networks, while rapid expansion of tube wells for dry-season farming is p", "concerns": "DSSAT modeling indicates that rising terminal heat stress will severely depress winter yields. By 2050, wheat productivity is projected to decrease by 28% in the Central Plains, 24% in the Bastar Plateau, and 18% in the Northern Hills.", "focus": "Climate-resilient agriculture, soil health, diversification"}, "sikkim": {"name": "Sikkim", "soil": {"soilType": "Acidic Mountain Brown", "pH": 5.3, "OC": 1.42, "N": 310, "cec": 15, "clay": 22, "silt": 38, "sand": 40, "bdod": 1.23, "texture": "Loam"}, "zones": "Sikkim is characterized by a per-humid agroclimate with an extreme altitudinal gradient, where highly dissected mountainous terrain limits the net sown area to roughly 70,280 hectares.", "crops": "Crop Category | Specific Crop Varieties", "irrigation": "The agricultural system is overwhelmingly rainfed due to poor natural water retention; dependence on MSP is marginal, as the state leverages its 100% organic certification to secure premium market positioning.", "concerns": "Over-reliance on single high-value cash crops exposes the rural economy to devastating financial shocks when global market prices collapse or region-specific pathogens destroy plantations.", "focus": "Climate-resilient agriculture, soil health, diversification"}, "mizoram": {"name": "Mizoram", "soil": {"soilType": "Acidic Red-Yellow Loam", "pH": 5.1, "OC": 1.35, "N": 300, "cec": 14, "clay": 26, "silt": 32, "sand": 42, "bdod": 1.25, "texture": "Loam"}, "zones": "Mizoram features a humid subtropical climate with an average annual rainfall of 2,500 mm. Its steep terrain leaves arable land heavily restricted to 5-7%, while red and yellow loamy soils remain highly acidic (4.5-5.6 pH) and prone to severe nutrient leaching.", "crops": "Crop Category | Identified Crops", "irrigation": "With 97% of the state characterized by hilly terrain, only 9.40% to 11% of the net sown area has irrigation coverage, keeping agriculture critically dependent on erratic monsoon patterns.", "concerns": "Over-reliance on select commercial cash crops (such as broomgrass) without localized value-addition units subjects rural households to severe price shocks and limits bargaining power.", "focus": "Climate-resilient agriculture, soil health, diversification"}, "nagaland": {"name": "Nagaland", "soil": {"soilType": "Acidic Forest Loam", "pH": 5.2, "OC": 1.38, "N": 305, "cec": 15, "clay": 26, "silt": 34, "sand": 40, "bdod": 1.24, "texture": "Loam"}, "zones": "Three distinct agro-climatic zones spanning tropical to sub-temperate conditions allow simultaneous cultivation of tropical bananas and pineapples alongside temperate apples and large cardamom.", "crops": "Crop Category | Listed Crops", "irrigation": "Crop | Water Requirement | Irrigation Dependency", "concerns": "Near-total lack of Minimum Support Price (MSP) networks leaves cultivators fully exposed to open-market price crashes.", "focus": "Climate-resilient agriculture, soil health, diversification"}, "uttar_pradesh": {"name": "Uttar Pradesh", "soil": {"soilType": "Alluvial", "pH": 7.1, "OC": 0.65, "N": 290, "cec": 17, "clay": 22, "silt": 46, "sand": 32, "bdod": 1.37, "texture": "Loam"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Main Focus Area", "crops": "Food Crops/Cereals | Pulses | Commercial Crops | Fruits,Horticulture,Vegetables&Spices", "irrigation": "Dominant Farming Types | Main Focus Area", "concerns": "Climate variability, groundwater stress, soil organic carbon decline", "focus": "Main Focus Area"}, "west_bengal": {"name": "West Bengal", "soil": {"soilType": "Alluvial / Laterite / Saline", "pH": 6.7, "OC": 0.68, "N": 285, "cec": 18, "clay": 24, "silt": 42, "sand": 34, "bdod": 1.35, "texture": "Loam"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "crops": "Food Crops/Cereals | Pulses | Commercial Crops | Oilseeds | Fruits,Horticulture,Vegetables&Spices", "irrigation": "Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "concerns": "Main Focus Area", "focus": "Key Sustainability Concern | Main Focus Area"}, "bihar": {"name": "Bihar", "soil": {"soilType": "Gangetic Alluvial", "pH": 7.0, "OC": 0.62, "N": 280, "cec": 17, "clay": 22, "silt": 48, "sand": 30, "bdod": 1.36, "texture": "Silt Loam"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "crops": "Food Crops/Cereals | Pulses | Commercial Crops | Oilseeds | Fruits,Horticulture,Vegetables,Spices&Emerging crops", "irrigation": "Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "concerns": "Main Focus Area", "focus": "Key Sustainability Concern | Main Focus Area"}, "himachal_pradesh": {"name": "Himachal Pradesh", "soil": {"soilType": "Mountain / Sub-Temperate", "pH": 6.1, "OC": 1.1, "N": 290, "cec": 16, "clay": 22, "silt": 38, "sand": 40, "bdod": 1.28, "texture": "Loam"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "crops": "Food Crops/Cereals | Pulses | Commercial Crops | Oilseeds | Fruits,Horticulture,Vegetables,Spices&Emerging crops | Medicinal & Aromatic PlantsFloriculture", "irrigation": "Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "concerns": "Main Focus Area", "focus": "Key Sustainability Concern | Main Focus Area"}, "tripura": {"name": "Tripura", "soil": {"soilType": "Red-Yellow Acidic Loam", "pH": 5.3, "OC": 1.05, "N": 285, "cec": 14, "clay": 28, "silt": 34, "sand": 38, "bdod": 1.29, "texture": "Clay Loam"}, "zones": "Major Irrigation Sources | Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "crops": "Food Crops/Cereals | Plantation & Commercial Crops | Specialty Products | Fruits,Horticulture,Vegetables&Spices", "irrigation": "Dominant Farming Types | Key Sustainability Concern | Main Focus Area", "concerns": "Main Focus Area", "focus": "Key Sustainability Concern | Main Focus Area"}};
+
+  // Populate state dropdown with all 28 states alphabetically
+  const stateSelect = document.getElementById('stateSelect');
+  Object.keys(STATE_PROFILES_2026)
+    .sort((a, b) => STATE_PROFILES_2026[a].name.localeCompare(STATE_PROFILES_2026[b].name))
+    .forEach(key => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = STATE_PROFILES_2026[key].name;
+      stateSelect.appendChild(opt);
+    });
+
+  function gibsDate(daysAgo) {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function matchStateFromAddress(addressText, stateObjName) {
+    const hay = `${stateObjName || ''} ${addressText || ''}`.toLowerCase();
+    for (const [key, prof] of Object.entries(STATE_PROFILES_2026)) {
+      const nameLow = prof.name.toLowerCase();
+      if (hay.includes(nameLow) || hay.includes(key.replace('_', ' '))) {
+        return key;
+      }
+    }
+    return 'west_bengal';
+  }
+
+  let map, marker, satelliteLayer, ndviLayer, lstLayer, heatThermalLayer, floodHeatLayer, droughtHeatLayer;
+  let activeStateKey = 'west_bengal';
+  let currentSoilData = {};
+  let soilSourceMode = 'fallback';
+  let statusFlags = { weatherOk:false, aqOk:false, soilLive:false, trendsOk:false };
+  let lastFetch = { lat:22.7256, lon:88.3526 };
+  let lastReportPayload = {};
+  let activeRange = '7';
+  let trendsChart = null;
+
+  map = L.map('map').setView([22.7256, 88.3526], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom:19, attribution:'© OpenStreetMap contributors'
+  }).addTo(map);
+
+  satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom:19, attribution:'© Esri World Imagery'
+  });
+  ndviLayer = L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_NDVI_8Day/default/${gibsDate(16)}/250m/{z}/{y}/{x}.png`, {
+    opacity:0.65, attribution:'NASA GIBS MODIS NDVI'
+  });
+  lstLayer = L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_Land_Surface_Temp_Day/default/${gibsDate(10)}/1km/{z}/{y}/{x}.png`, {
+    opacity:0.55, attribution:'NASA GIBS MODIS LST'
+  });
+
+  function buildHeatPoints(lat, lon, intensity, spread = 0.045, count = 85) {
+    const pts = [];
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2 + (Math.sin(i * 12.7) * 0.4);
+      const dist = (Math.abs(Math.sin(i * 3.17)) * spread);
+      const w = Math.max(0.12, Math.min(1, intensity * (1 - dist / (spread * 1.25))));
+      pts.push([lat + Math.sin(angle) * dist, lon + Math.cos(angle) * dist, w]);
+    }
+    return pts;
+  }
+
+  function rebuildRiskHeatLayers(lat, lon, weather) {
+    const temp = weather.temp ?? 28;
+    const rain7d = weather.rain7d ?? 0;
+    const smSurface = weather.soilMoistureSurface ?? 0.22;
+    const smRoot = weather.soilMoistureRoot ?? 0.24;
+    const et0 = weather.et0 ?? 3.5;
+
+    const heatIntensity = Math.max(0.2, Math.min(1, (temp - 18) / 24));
+    const floodIntensity = Math.max(0.15, Math.min(1, (rain7d / 60) * 0.65 + smSurface * 0.9));
+    const droughtIntensity = Math.max(0.15, Math.min(1, (et0 / 7) * 0.55 + Math.max(0, 0.35 - smRoot) * 1.8));
+
+    const wasLST = heatThermalLayer && map.hasLayer(heatThermalLayer);
+    const wasFlood = floodHeatLayer && map.hasLayer(floodHeatLayer);
+    const wasDrought = droughtHeatLayer && map.hasLayer(droughtHeatLayer);
+
+    if (heatThermalLayer) map.removeLayer(heatThermalLayer);
+    if (floodHeatLayer) map.removeLayer(floodHeatLayer);
+    if (droughtHeatLayer) map.removeLayer(droughtHeatLayer);
+
+    heatThermalLayer = L.heatLayer(buildHeatPoints(lat, lon, heatIntensity), {
+      radius:28, blur:22, maxZoom:15,
+      gradient:{0.2:'#2c7bb6', 0.5:'#fdae61', 0.8:'#d7191c', 1.0:'#7f0000'}
+    });
+    floodHeatLayer = L.heatLayer(buildHeatPoints(lat, lon, floodIntensity), {
+      radius:30, blur:24, maxZoom:15,
+      gradient:{0.2:'#bae4f7', 0.5:'#41b6e6', 0.8:'#0868ac', 1.0:'#084081'}
+    });
+    droughtHeatLayer = L.heatLayer(buildHeatPoints(lat, lon, droughtIntensity), {
+      radius:30, blur:24, maxZoom:15,
+      gradient:{0.2:'#f7fcb9', 0.5:'#fdae6b', 0.8:'#e6550d', 1.0:'#8c2d04'}
+    });
+
+    if (wasLST) map.addLayer(heatThermalLayer);
+    if (wasFlood) map.addLayer(floodHeatLayer);
+    if (wasDrought) map.addLayer(droughtHeatLayer);
+  }
+
+  document.getElementById('fetchBtn').addEventListener('click', fetchAllData);
+  stateSelect.addEventListener('change', () => {
+    if (stateSelect.value) {
+      activeStateKey = stateSelect.value;
+      renderStateContext(activeStateKey, false);
+      if (soilSourceMode !== 'live') {
+        applyStateFallback(activeStateKey);
+        computeFertilityAndUI();
+        updateReliabilityScorecard();
+      }
+    }
+  });
+  document.getElementById('exportBtn').addEventListener('click', exportJSON);
+
+  document.getElementById('btnSatellite').addEventListener('click', () => toggleLayer('btnSatellite', satelliteLayer));
+  document.getElementById('btnNDVI').addEventListener('click', () => toggleLayer('btnNDVI', ndviLayer));
+  document.getElementById('btnLST').addEventListener('click', () => {
+    const btn = document.getElementById('btnLST');
+    const turnOn = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', String(turnOn));
+    if (turnOn) { map.addLayer(lstLayer); if (heatThermalLayer) map.addLayer(heatThermalLayer); }
+    else { map.removeLayer(lstLayer); if (heatThermalLayer) map.removeLayer(heatThermalLayer); }
+  });
+  document.getElementById('btnFlood').addEventListener('click', () => toggleLayer('btnFlood', floodHeatLayer));
+  document.getElementById('btnDrought').addEventListener('click', () => toggleLayer('btnDrought', droughtHeatLayer));
+
+  document.querySelectorAll('.tf-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tf-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      activeRange = btn.dataset.range;
+      loadTrends(lastFetch.lat, lastFetch.lon);
+    });
+  });
+
+  map.on('click', (e) => {
+    document.getElementById('latInput').value = e.latlng.lat.toFixed(4);
+    document.getElementById('lonInput').value = e.latlng.lng.toFixed(4);
+    stateSelect.value = ''; // re-enable auto-match on map click
+    fetchAllData();
+  });
+
+  function toggleLayer(btnId, layer) {
+    const btn = document.getElementById(btnId);
+    if (!layer) return;
+    if (map.hasLayer(layer)) {
+      map.removeLayer(layer);
+      btn.setAttribute('aria-pressed', 'false');
+    } else {
+      map.addLayer(layer);
+      btn.setAttribute('aria-pressed', 'true');
+    }
+  }
+
+  function renderStateContext(key, isAuto) {
+    const prof = STATE_PROFILES_2026[key] || STATE_PROFILES_2026['west_bengal'];
+    document.getElementById('stateMatchBadge').textContent = isAuto ? `AUTO-MATCHED · ${prof.name.toUpperCase()}` : `MANUAL · ${prof.name.toUpperCase()}`;
+    document.getElementById('sc_zones').textContent = prof.zones;
+    document.getElementById('sc_irrigation').textContent = prof.irrigation;
+    document.getElementById('sc_concerns').textContent = prof.concerns;
+    document.getElementById('sc_crops').textContent = `${prof.crops} — ${prof.focus}`;
+  }
+
+  async function fetchAllData() {
+    const lat = parseFloat(document.getElementById('latInput').value);
+    const lon = parseFloat(document.getElementById('lonInput').value);
+    if (isNaN(lat) || isNaN(lon)) return;
+    lastFetch = { lat, lon };
+
+    if (marker) map.removeLayer(marker);
+    marker = L.marker([lat, lon]).addTo(map);
+    map.setView([lat, lon], 12);
+    document.getElementById('projCoords').textContent = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+
+    await reverseGeocode(lat, lon);
+    const [weather, aq] = await Promise.all([
+      getLiveWeatherAndSoil(lat, lon),
+      getSatelliteAirQuality(lat, lon),
+      fetchSoilGridsProfile(lat, lon),
+      loadTrends(lat, lon)
+    ]);
+
+    const derived = computeDerivedMetrics(weather);
+    weather.et0 = derived.et0;
+    rebuildRiskHeatLayers(lat, lon, weather);
+    computeFertilityAndUI();
+    const reliability = updateReliabilityScorecard();
+
+    const ts = new Date().toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' });
+    const stateName = (STATE_PROFILES_2026[activeStateKey] || {}).name || activeStateKey;
+    document.getElementById('globalTimestamp').textContent = `Last updated: ${ts}`;
+    document.getElementById('printMetaLine').textContent = `Generated: ${ts} | Coordinates: ${lat.toFixed(4)}, ${lon.toFixed(4)} | Matched State: ${stateName} | Reliability: ${reliability}%`;
+
+    lastReportPayload = {
+      modelVersion: 'v6.0 (2026)',
+      generatedAt: ts,
+      coordinates: { lat, lon },
+      matchedState: stateName,
+      reliabilityPercent: reliability,
+      weather,
+      airQualityAndEmissions: aq,
+      soilProfile: currentSoilData,
+      soilSourceMode,
+      derived
+    };
+  }
+
+  async function reverseGeocode(lat, lon) {
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+      const data = await res.json();
+      const addr = data.display_name || `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      const el = document.getElementById('address');
+      el.innerHTML = `<strong>${addr}</strong>`;
+      el.classList.remove('loading-text');
+
+      if (!stateSelect.value) {
+        activeStateKey = matchStateFromAddress(addr, data.address?.state);
+        renderStateContext(activeStateKey, true);
+      } else {
+        activeStateKey = stateSelect.value;
+        renderStateContext(activeStateKey, false);
+      }
+    } catch {
+      document.getElementById('address').textContent = `Coordinates: ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      activeStateKey = stateSelect.value || 'west_bengal';
+      renderStateContext(activeStateKey, !stateSelect.value);
+    }
+  }
+
+  async function getLiveWeatherAndSoil(lat, lon) {
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+        `&current=temperature_2m,relative_humidity_2m,precipitation,cloud_cover,wind_speed_10m,wind_direction_10m,pressure_msl,uv_index,uv_index_clear_sky,soil_temperature_0cm,soil_temperature_6cm,soil_temperature_18cm,soil_temperature_54cm,soil_moisture_0_to_1cm,soil_moisture_1_to_3cm,soil_moisture_3_to_9cm,soil_moisture_9_to_27cm` +
+        `&daily=uv_index_max,precipitation_sum&forecast_days=7&timezone=auto`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const c = data.current || {};
+      const d = data.daily || {};
+      const rain7d = (d.precipitation_sum || []).reduce((a, b) => a + (b || 0), 0);
+      const uvMax = (d.uv_index_max && d.uv_index_max[0] != null) ? d.uv_index_max[0] : null;
+      statusFlags.weatherOk = c.temperature_2m != null;
+
+      document.getElementById('w_temp').textContent = c.temperature_2m != null ? `${c.temperature_2m.toFixed(1)} °C` : '–';
+      document.getElementById('w_humidity').textContent = c.relative_humidity_2m != null ? `${c.relative_humidity_2m}%` : '–';
+      document.getElementById('w_rain').textContent = `${(c.precipitation ?? 0).toFixed(1)} mm / ${rain7d.toFixed(1)} mm`;
+      document.getElementById('w_cloud').textContent = c.cloud_cover != null ? `${c.cloud_cover}%` : '–';
+      document.getElementById('w_wind').textContent = c.wind_speed_10m != null ? `${c.wind_speed_10m.toFixed(1)} km/h (${c.wind_direction_10m ?? 0}°)` : '–';
+      document.getElementById('w_pressure').textContent = c.pressure_msl != null ? `${c.pressure_msl.toFixed(0)} hPa` : '–';
+      document.getElementById('w_uv').textContent = c.uv_index != null ? `${c.uv_index.toFixed(1)} / ${(c.uv_index_clear_sky ?? c.uv_index).toFixed(1)}` : '–';
+      document.getElementById('w_uv_max').textContent = uvMax != null ? uvMax.toFixed(1) : '–';
+      document.getElementById('weather_ts').textContent = `Source: Open-Meteo Forecast API · ${c.time || ''}`;
+      document.getElementById('weatherBadge').textContent = 'LIVE';
+
+      updateUVPill(c.uv_index ?? uvMax);
+
+      document.getElementById('sm_0_1').textContent = c.soil_moisture_0_to_1cm != null ? `${(c.soil_moisture_0_to_1cm * 100).toFixed(1)}%` : '–';
+      document.getElementById('sm_1_3').textContent = c.soil_moisture_1_to_3cm != null ? `${(c.soil_moisture_1_to_3cm * 100).toFixed(1)}%` : '–';
+      document.getElementById('sm_3_9').textContent = c.soil_moisture_3_to_9cm != null ? `${(c.soil_moisture_3_to_9cm * 100).toFixed(1)}%` : '–';
+      document.getElementById('sm_9_27').textContent = c.soil_moisture_9_to_27cm != null ? `${(c.soil_moisture_9_to_27cm * 100).toFixed(1)}%` : '–';
+      document.getElementById('st_0').textContent = c.soil_temperature_0cm != null ? `${c.soil_temperature_0cm.toFixed(1)} °C` : '–';
+      document.getElementById('st_6').textContent = c.soil_temperature_6cm != null ? `${c.soil_temperature_6cm.toFixed(1)} °C` : '–';
+      document.getElementById('st_18').textContent = c.soil_temperature_18cm != null ? `${c.soil_temperature_18cm.toFixed(1)} °C` : '–';
+      document.getElementById('st_54').textContent = c.soil_temperature_54cm != null ? `${c.soil_temperature_54cm.toFixed(1)} °C` : '–';
+
+      return {
+        temp: c.temperature_2m ?? null,
+        humidity: c.relative_humidity_2m ?? null,
+        windSpeed: c.wind_speed_10m ?? null,
+        precipitation: c.precipitation ?? 0,
+        rain7d,
+        uv: c.uv_index ?? null,
+        uvMax,
+        soilMoistureSurface: c.soil_moisture_0_to_1cm ?? null,
+        soilMoistureRoot: c.soil_moisture_9_to_27cm ?? null
+      };
+    } catch {
+      statusFlags.weatherOk = false;
+      document.getElementById('weatherBadge').textContent = 'UNAVAILABLE';
+      return { temp:null, humidity:null, windSpeed:null, precipitation:0, rain7d:0, soilMoistureSurface:null, soilMoistureRoot:null };
+    }
+  }
+
+  function updateUVPill(uv) {
+    const pill = document.getElementById('uvPill');
+    const adv = document.getElementById('uvAdvisory');
+    if (uv == null) { pill.textContent = 'UV: N/A'; adv.textContent = '–'; return; }
+    if (uv < 3) { pill.textContent = `UV ${uv.toFixed(1)} · Low`; pill.style.background = 'var(--risk-verylow)'; adv.textContent = 'Safe for foliar spraying'; }
+    else if (uv < 6) { pill.textContent = `UV ${uv.toFixed(1)} · Moderate`; pill.style.background = 'var(--risk-low)'; adv.textContent = 'Standard fieldwork ok'; }
+    else if (uv < 8) { pill.textContent = `UV ${uv.toFixed(1)} · High`; pill.style.background = 'var(--risk-moderate)'; adv.textContent = 'Avoid midday spraying'; }
+    else if (uv < 11) { pill.textContent = `UV ${uv.toFixed(1)} · Very High`; pill.style.background = 'var(--risk-high)'; adv.textContent = 'Spray early AM / dusk'; }
+    else { pill.textContent = `UV ${uv.toFixed(1)} · Extreme`; pill.style.background = 'var(--risk-critical)'; adv.textContent = 'High microbial UV decay'; }
+  }
+
+  async function getSatelliteAirQuality(lat, lon) {
+    try {
+      const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}` +
+        `&current=pm2_5,pm10,carbon_monoxide,carbon_dioxide,nitrogen_dioxide,sulphur_dioxide,ozone,methane,aerosol_optical_depth,dust,european_aqi,us_aqi&timezone=auto`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const c = data.current || {};
+      statusFlags.aqOk = c.pm2_5 != null || c.us_aqi != null;
+
+      document.getElementById('aq_ch4').textContent = c.methane != null ? `${c.methane.toFixed(0)} µg/m³` : '–';
+      document.getElementById('aq_co2').textContent = c.carbon_dioxide != null ? `${c.carbon_dioxide.toFixed(0)} ppm` : '–';
+      document.getElementById('aq_no2').textContent = c.nitrogen_dioxide != null ? `${c.nitrogen_dioxide.toFixed(1)} µg/m³` : '–';
+      document.getElementById('aq_co').textContent = c.carbon_monoxide != null ? `${c.carbon_monoxide.toFixed(0)} µg/m³` : '–';
+      document.getElementById('aq_so2').textContent = c.sulphur_dioxide != null ? `${c.sulphur_dioxide.toFixed(1)} µg/m³` : '–';
+      document.getElementById('aq_o3').textContent = c.ozone != null ? `${c.ozone.toFixed(1)} µg/m³` : '–';
+      document.getElementById('aq_pm').textContent = `${c.pm2_5 != null ? c.pm2_5.toFixed(1) : '–'} / ${c.pm10 != null ? c.pm10.toFixed(1) : '–'} µg/m³`;
+      document.getElementById('aq_aod').textContent = c.aerosol_optical_depth != null ? c.aerosol_optical_depth.toFixed(2) : '–';
+      document.getElementById('aq_dust').textContent = c.dust != null ? `${c.dust.toFixed(1)} µg/m³` : '–';
+      document.getElementById('aq_aqi').textContent = `${c.us_aqi ?? '–'} US / ${c.european_aqi ?? '–'} EU`;
+      document.getElementById('aqBadge').textContent = 'LIVE · CAMS';
+      return c;
+    } catch {
+      statusFlags.aqOk = false;
+      document.getElementById('aqBadge').textContent = 'UNAVAILABLE';
+      return {};
+    }
+  }
+
+  function inferTexture(clay, silt, sand) {
+    if (clay == null || sand == null) return 'Loam';
+    if (clay >= 40) return 'Clay';
+    if (clay >= 27 && sand <= 45) return 'Clay Loam';
+    if (sand >= 70) return 'Sandy Loam';
+    if (sand >= 52 && clay >= 20) return 'Sandy Clay Loam';
+    if (silt >= 50) return 'Silt Loam';
+    return 'Loam';
+  }
+
+  async function fetchSoilGridsProfile(lat, lon) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+      const url = `https://rest.isric.org/soilgrids/v2.0/properties/query?lon=${lon}&lat=${lat}` +
+        `&property=phh2o&property=soc&property=nitrogen&property=cec&property=bdod&property=clay&property=silt&property=sand` +
+        `&depth=0-5cm&depth=5-15cm&value=mean`;
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('SoilGrids HTTP error');
+      const json = await res.json();
+      const layers = json?.properties?.layers || [];
+      const getVal = (name) => {
+        const layer = layers.find(l => l.name === name);
+        if (!layer) return null;
+        const vals = (layer.depths || []).map(d => d.values?.mean).filter(v => v != null);
+        return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+      };
+
+      const pH = getVal('phh2o') != null ? getVal('phh2o') / 10 : null;
+      const OC = getVal('soc') != null ? getVal('soc') / 100 : null;
+      const nGkg = getVal('nitrogen') != null ? getVal('nitrogen') / 100 : null;
+      const cec = getVal('cec') != null ? getVal('cec') / 10 : null;
+      const bdod = getVal('bdod') != null ? getVal('bdod') / 100 : null;
+      const clay = getVal('clay') != null ? getVal('clay') / 10 : null;
+      const silt = getVal('silt') != null ? getVal('silt') / 10 : null;
+      const sand = getVal('sand') != null ? getVal('sand') / 10 : null;
+
+      if (pH == null && OC == null) throw new Error('No SoilGrids values');
+
+      soilSourceMode = 'live';
+      statusFlags.soilLive = true;
+      currentSoilData = {
+        soilType: 'SoilGrids 2.0 (Global)',
+        pH: pH ?? 6.8,
+        OC: OC ?? 0.65,
+        N: nGkg != null ? Math.round(nGkg * 224) : 250,
+        cec: cec ?? 16,
+        bdod: bdod ?? 1.35,
+        clay: clay ?? 25,
+        silt: silt ?? 35,
+        sand: sand ?? 40,
+        texture: inferTexture(clay, silt, sand)
+      };
+      document.getElementById('soilSourceBadge').textContent = 'LIVE · SOILGRIDS v2.0';
+      document.getElementById('soilSourceBadge').className = 'badge badge-real';
+      document.getElementById('soilSourceNote').textContent = 'Automatically retrieved from ISRIC SoilGrids v2.0 (0–15 cm mean).';
+    } catch {
+      clearTimeout(timer);
+      soilSourceMode = 'fallback';
+      statusFlags.soilLive = false;
+      applyStateFallback(activeStateKey);
+    }
+  }
+
+  function applyStateFallback(key) {
+    const prof = STATE_PROFILES_2026[key] || STATE_PROFILES_2026['west_bengal'];
+    currentSoilData = { ...prof.soil };
+    document.getElementById('soilSourceBadge').textContent = `FALLBACK · ${prof.name.toUpperCase()}`;
+    document.getElementById('soilSourceBadge').className = 'badge badge-estimated';
+    document.getElementById('soilSourceNote').textContent = `Using 2026 regional baseline for ${prof.name} — SoilGrids API unreachable.`;
+  }
+
+  function computeFertilityAndUI() {
+    const d = currentSoilData;
+    document.getElementById('soilTableBody').innerHTML = `
+      <tr><th>Soil class / Texture</th><td>${d.soilType} (${d.texture})</td></tr>
+      <tr><th>Soil pH (H₂O)</th><td>${d.pH.toFixed(2)}</td></tr>
+      <tr><th>Organic Carbon (SOC)</th><td>${d.OC.toFixed(2)}%</td></tr>
+      <tr><th>Est. Available Nitrogen (N)</th><td>${d.N} kg/ha</td></tr>
+      <tr><th>CEC (Nutrient Retention)</th><td>${d.cec.toFixed(1)} cmol(c)/kg</td></tr>
+      <tr><th>Bulk Density</th><td>${d.bdod.toFixed(2)} kg/dm³</td></tr>
+      <tr><th>Clay / Silt / Sand</th><td>${d.clay.toFixed(0)}% / ${d.silt.toFixed(0)}% / ${d.sand.toFixed(0)}%</td></tr>
+    `;
+
+    const pHScore = d.pH >= 6.0 && d.pH <= 7.5 ? 100 : Math.max(25, 100 - Math.abs(d.pH - 6.75) * 28);
+    const ocScore = Math.min(100, (d.OC / 1.2) * 100);
+    const nScore = Math.min(100, (d.N / 350) * 100);
+    const cecScore = Math.min(100, (d.cec / 28) * 100);
+    const texScore = (d.clay >= 18 && d.clay <= 38) ? 92 : 68;
+
+    const sfi = Math.round(pHScore * 0.25 + ocScore * 0.28 + nScore * 0.20 + cecScore * 0.15 + texScore * 0.12);
+    const grade = sfi >= 85 ? 'A+' : sfi >= 75 ? 'A' : sfi >= 65 ? 'B' : sfi >= 50 ? 'C' : 'D';
+
+    document.getElementById('sfiScore').textContent = sfi;
+    document.getElementById('sfiGrade').textContent = grade;
+
+    const bars = [
+      ['pH Balance (6.0–7.5 ideal)', Math.round(pHScore)],
+      ['Organic Carbon (SOC)', Math.round(ocScore)],
+      ['Nitrogen Supply', Math.round(nScore)],
+      ['CEC Retention', Math.round(cecScore)]
+    ];
+    document.getElementById('sfiBars').innerHTML = bars.map(([lbl, val]) => `
+      <div class="bar-wrap">
+        <div class="bar-head"><span>${lbl}</span><span>${val}%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${val}%"></div></div>
+      </div>
+    `).join('');
+
+    let advice = 'Soil is well-balanced; maintain with periodic compost and cover crops.';
+    if (d.OC < 0.6) advice = 'Low organic carbon: apply granular biochar-based carrier (25%) + humic/fulvic acids + microbial consortium (Bacillus subtilis, Pseudomonas fluorescens, Trichoderma spp., Mycorrhizae) to rebuild SOC.';
+    else if (d.pH < 5.8) advice = 'Acidic soil: apply agricultural lime/dolomite before inoculating with biofertilizers.';
+    else if (d.pH > 8.0) advice = 'Alkaline soil: amend with gypsum/organic compost and humic acid to unlock micronutrients.';
+    document.getElementById('sfiAdvice').textContent = advice;
+
+    const cPotMin = d.OC < 0.6 ? 1.2 : 0.7;
+    const cPotMax = d.OC < 0.6 ? 2.6 : 1.6;
+    document.getElementById('carbonPotential').textContent = `~${cPotMin.toFixed(1)}–${cPotMax.toFixed(1)} tCO₂e/ha/yr`;
+
+    const month = new Date().getMonth();
+    let rec = 'Pulses, Vegetables, Maize';
+    if (d.texture.includes('Clay')) rec = 'Paddy Rice, Sugarcane, Cotton';
+    else if (d.texture.includes('Sandy')) rec = 'Millet, Groundnut, Lemongrass / Aromatic Crops';
+    else rec = month < 6 ? 'Wheat, Maize, Mustard, Leafy Greens' : 'Rice, Pulses, Patchouli / Vegetables';
+
+    document.getElementById('recommendation').innerHTML = `<strong>${rec}</strong>`;
+    document.getElementById('recommendation').classList.remove('loading-text');
+    document.getElementById('cropTexture').textContent = d.texture;
+    document.getElementById('cropRiskLevel').textContent = sfi >= 70 ? 'Low' : sfi >= 55 ? 'Moderate' : 'Elevated';
+    document.getElementById('cropPerformance').textContent = sfi >= 75 ? 'High potential' : sfi >= 55 ? 'Average' : 'Needs amendment';
+  }
+
+  async function loadTrends(lat, lon) {
+    const ctx = document.getElementById('trendsChart').getContext('2d');
+    let labels = [], rainfall = [], temps = [], sourceLabel = '';
+    try {
+      if (activeRange === 'hist1y') {
+        const end = new Date();
+        const start = new Date(); start.setFullYear(end.getFullYear() - 1);
+        const fmt = d => d.toISOString().slice(0, 10);
+        const res = await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${fmt(start)}&end_date=${fmt(end)}&daily=temperature_2m_mean,precipitation_sum&timezone=auto`);
+        const data = await res.json();
+        const d = data.daily || {};
+        const monthly = {};
+        (d.time || []).forEach((t, i) => {
+          const m = t.slice(0, 7);
+          if (!monthly[m]) monthly[m] = { temps:[], rain:0 };
+          if (d.temperature_2m_mean[i] != null) monthly[m].temps.push(d.temperature_2m_mean[i]);
+          monthly[m].rain += d.precipitation_sum[i] || 0;
+        });
+        labels = Object.keys(monthly);
+        temps = labels.map(m => monthly[m].temps.length ? monthly[m].temps.reduce((a, b) => a + b, 0) / monthly[m].temps.length : null);
+        rainfall = labels.map(m => monthly[m].rain);
+        sourceLabel = 'Source: Open-Meteo Historical Archive (monthly aggregates, last 12 months)';
+      } else {
+        const days = parseInt(activeRange, 10);
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=${days}&timezone=auto`);
+        const data = await res.json();
+        const d = data.daily || {};
+        labels = d.time || [];
+        rainfall = d.precipitation_sum || [];
+        temps = (d.temperature_2m_max || []).map((mx, i) => {
+          const mn = (d.temperature_2m_min || [])[i];
+          return (mx != null && mn != null) ? (mx + mn) / 2 : null;
+        });
+        sourceLabel = `Source: Open-Meteo Forecast API (${days}-day outlook)`;
+      }
+      statusFlags.trendsOk = labels.length > 0;
+    } catch {
+      statusFlags.trendsOk = false;
+      sourceLabel = 'Trend data unavailable';
+    }
+    document.getElementById('trendsSourceLine').textContent = sourceLabel;
+    if (trendsChart) trendsChart.destroy();
+    trendsChart = new Chart(ctx, {
+      type:'line',
+      data:{
+        labels,
+        datasets:[
+          { label:'Rainfall (mm)', data:rainfall, borderColor:'#5b8fd9', backgroundColor:'#5b8fd933', yAxisID:'y1', tension:0.25, fill:true },
+          { label:'Mean temp (°C)', data:temps, borderColor:'#c9682c', backgroundColor:'#c9682c22', yAxisID:'y2', tension:0.25, fill:false }
+        ]
+      },
+      options:{
+        responsive:true,
+        interaction:{ mode:'index', intersect:false },
+        scales:{
+          y1:{ type:'linear', position:'left', title:{ display:true, text:'mm', color:'#a8b89c' }, ticks:{ color:'#cfd9c4' }, grid:{ color:'#ffffff10' } },
+          y2:{ type:'linear', position:'right', title:{ display:true, text:'°C', color:'#a8b89c' }, ticks:{ color:'#cfd9c4' }, grid:{ display:false } },
+          x:{ ticks:{ color:'#cfd9c4', maxRotation:45, minRotation:20 }, grid:{ color:'#ffffff08' } }
+        },
+        plugins:{ legend:{ labels:{ color:'#eee8d8' } } }
+      }
+    });
+  }
+
+  function computeDerivedMetrics(weather) {
+    const temp = weather.temp, humidity = weather.humidity, wind = weather.windSpeed;
+    const sm = weather.soilMoistureSurface;
+    if (temp == null || humidity == null) return { et0: null, vpd: null };
+
+    const svp = 0.6108 * Math.exp((17.27 * temp) / (temp + 237.3));
+    const vpd = Math.max(0, svp * (1 - humidity / 100));
+    const windMs = (wind || 0) / 3.6;
+    const et0 = Math.max(0, 0.0023 * (temp + 17.8) * Math.sqrt(Math.max(1, 40 - humidity)) * (1 + windMs / 10));
+
+    document.getElementById('et0Value').textContent = et0.toFixed(2);
+    const et0Pill = document.getElementById('et0Class');
+    if (et0 < 2) { et0Pill.textContent = 'Low demand'; et0Pill.style.background = 'var(--risk-verylow)'; }
+    else if (et0 < 5) { et0Pill.textContent = 'Moderate demand'; et0Pill.style.background = 'var(--risk-moderate)'; }
+    else if (et0 < 7) { et0Pill.textContent = 'High demand'; et0Pill.style.background = 'var(--risk-high)'; }
+    else { et0Pill.textContent = 'Critical demand'; et0Pill.style.background = 'var(--risk-critical)'; }
+
+    document.getElementById('irrigationAdvisory').textContent =
+      (sm != null && sm > 0.30) || et0 < 2 ? 'No irrigation needed' :
+      et0 < 5 ? 'Light irrigation' : et0 < 7 ? 'Moderate irrigation' : 'Heavy irrigation';
+
+    document.getElementById('vpdValue').textContent = vpd.toFixed(2);
+    const vpdPill = document.getElementById('vpdZone');
+    let stressScore = 'Minimal';
+    if (vpd < 0.8) { vpdPill.textContent = 'Green zone'; vpdPill.style.background = 'var(--risk-verylow)'; }
+    else if (vpd < 1.5) { vpdPill.textContent = 'Yellow zone'; vpdPill.style.background = 'var(--risk-moderate)'; stressScore = 'Mild'; }
+    else if (vpd < 2.2) { vpdPill.textContent = 'Orange zone'; vpdPill.style.background = 'var(--risk-high)'; stressScore = 'Elevated'; }
+    else { vpdPill.textContent = 'Red zone'; vpdPill.style.background = 'var(--risk-critical)'; stressScore = 'Severe'; }
+    document.getElementById('cropStressScore').textContent = stressScore;
+
+    const riskScore = vpd * 15 + et0 * 4 + Math.abs(temp - 27) * 1.5 + (weather.rain7d < 5 ? 8 : 0);
+    setPill('climateRiskPill', riskScore < 20 ? 'Very Low' : riskScore < 35 ? 'Low' : riskScore < 55 ? 'Moderate' : riskScore < 75 ? 'High' : 'Critical');
+    setPill('floodRiskPill', weather.rain7d > 50 || (sm != null && sm > 0.38) ? 'Elevated' : weather.rain7d > 25 ? 'Moderate' : 'Low');
+    setPill('droughtRiskPill', (weather.soilMoistureRoot != null && weather.soilMoistureRoot < 0.14) || (et0 > 6 && weather.rain7d < 5) ? 'Elevated' : 'Low');
+
+    const health = Math.max(0, Math.min(100, Math.round(100 - Math.min(30, vpd * 12) - Math.min(20, et0 * 3) - Math.min(15, Math.abs(temp - 27) * 1.2))));
+    document.getElementById('farmHealthScore').textContent = health;
+    return { et0, vpd, health };
+  }
+
+  function setPill(id, level) {
+    const el = document.getElementById(id);
+    el.textContent = level;
+    const mapC = { 'Very Low':'var(--risk-verylow)', 'Low':'var(--risk-low)', 'Moderate':'var(--risk-moderate)', 'High':'var(--risk-high)', 'Elevated':'var(--risk-high)', 'Critical':'var(--risk-critical)' };
+    el.style.background = mapC[level] || 'var(--risk-moderate)';
+  }
+
+  function updateReliabilityScorecard() {
+    const weatherScore = statusFlags.weatherOk ? 88 : 20;
+    const aqScore = statusFlags.aqOk ? 78 : 20;
+    const soilScore = statusFlags.soilLive ? 70 : 48;
+    const mapScore = statusFlags.weatherOk ? 60 : 30;
+    const carbonScore = statusFlags.soilLive ? 45 : 35;
+
+    const overall = Math.round(weatherScore * 0.30 + aqScore * 0.20 + soilScore * 0.25 + mapScore * 0.15 + carbonScore * 0.10);
+    document.getElementById('reliabilityOverall').textContent = overall;
+
+    const stateName = (STATE_PROFILES_2026[activeStateKey] || {}).name || activeStateKey;
+    const rows = [
+      ['Weather, Rainfall & UV Index', statusFlags.weatherOk ? 'Open-Meteo Forecast API (Live)' : 'Unavailable', statusFlags.weatherOk ? 'High (85–90%)' : 'Low (<25%)', 'Cross-check with local rain gauge before critical spraying.'],
+      ['Satellite Emissions & Air Quality', statusFlags.aqOk ? 'Open-Meteo CAMS Model (Live)' : 'Unavailable', statusFlags.aqOk ? 'Moderate–High (75–85%)' : 'Low (<25%)', 'Coarse regional grid; suitable for screening, not point-source audits.'],
+      ['Soil Profile & Fertility Score (SFI)', statusFlags.soilLive ? 'ISRIC SoilGrids v2.0 (250 m Live)' : `2026 Baseline Fallback (${stateName})`, statusFlags.soilLive ? 'Moderate (65–75%)' : 'Low–Moderate (40–55%)', 'Confirm pH, SOC & NPK with an accredited lab soil test.'],
+      ['Heat, Flood & Drought Risk Maps', 'Dynamic Leaflet.heat + MODIS Composite', 'Moderate (55–65%)', 'Pair with local elevation/DEM and drainage inspection.'],
+      ['Carbon Sequestration Estimate', 'Rule-based VM0042/44/47 Screening', 'Indicative (35–50%)', 'Requires baseline SOC lab sampling & VVB third-party audit.']
+    ];
+    document.getElementById('reliabilityTableBody').innerHTML = rows.map(r =>
+      `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td class="mono">${r[2]}</td><td>${r[3]}</td></tr>`
+    ).join('');
+    return overall;
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(lastReportPayload, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `mul-biotech-geoparcel-2026-${lastFetch.lat.toFixed(3)}-${lastFetch.lon.toFixed(3)}.json`;
+    a.click();
+  }
+
+  window.addEventListener('load', fetchAllData);
+})();
+</script>
+</body>
+</html>
