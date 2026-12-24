@@ -70,5 +70,8 @@ Disallow: /
 # Sitemap location
 Sitemap: https://soumodip18.github.io/Mul-Biotech-Farms-Private-Limited/sitemap.xml
 
+# Sitemap location
+Sitemap: https://mulbiotech.in/sitemap.xml
+
 # When custom domain is live, update above line to:
 # Sitemap: https://mulbiotech.in/sitemap.xml
