@@ -3,18 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Independent Platforms — Mul Biotech Farms Private Limited</title>
-  <meta name="description" content="Free, independent agricultural and aquaculture baseline assessment platforms built as part of the ITU WSIS+20 stakeholder report under AI for All." />
+  <title>Services &amp; Capabilities — Mul Biotech Farms Private Limited</title>
+  <meta name="description" content="Explore all 13 service and technical capability areas of Mul Biotech Farms Private Limited — Regenerative Agriculture, Hydroponics, Aquaculture, Agroforestry, Mushroom Biotechnology, Microbiology, Environmental Biotech, Climate & Carbon, GIS, AI/IoT, DPR Consultancy, and Training." />
+  <link rel="canonical" href="https://mulbiotech.in/services.html" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": "Mul Biotech Independent Platforms",
-    "description": "Free, independent indicative baseline assessment tools developed by internship students under the mentorship of Soumodip Atanu Roy at Mul Biotech Farms as part of the ITU WSIS+20 stakeholder report (AI for All).",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Mul Biotech Farms Private Limited",
-      "url": "https://mulbiotech.in"
+    "@type": "Organization",
+    "name": "Mul Biotech Farms Private Limited",
+    "url": "https://mulbiotech.in",
+    "email": "mulbiotechnology@gmail.com",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Rishra, Hooghly",
+      "addressRegion": "West Bengal",
+      "addressCountry": "IN"
+    },
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Biological, Environmental & Digital Agriculture Services",
+      "itemListElement": [
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Agriculture & Regenerative Systems" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Hydroponics & Soilless Agriculture" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Aquaculture & Aquaponics" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Agroforestry & Ecosystem Systems" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mushroom & Fungal Biotechnology" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Biotechnology & Microbiology" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Environmental Biotechnology" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Climate, Carbon & Natural Capital" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "GIS & Environmental Intelligence" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Digital Agriculture, AI & Decision Support" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "IoT & Smart Environmental Infrastructure" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Consultancy, DPR & Engineering Services" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Plug-and-Play Systems, Training & ToT" } }
+      ]
     }
   }
   </script>
@@ -27,9 +49,6 @@
       --muted: #94a3b8;
       --accent: #10b981;
       --accent-soft: rgba(16, 185, 129, 0.12);
-      --warn-bg: rgba(245, 158, 11, 0.1);
-      --warn-border: rgba(245, 158, 11, 0.35);
-      --warn-text: #fcd34d;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -41,10 +60,9 @@
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
     .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-
     header {
       border-bottom: 1px solid var(--border);
-      background: rgba(11, 18, 32, 0.9);
+      background: rgba(11, 18, 32, 0.92);
       position: sticky;
       top: 0;
       z-index: 20;
@@ -60,41 +78,49 @@
     .brand { font-weight: 700; font-size: 1rem; color: #fff; }
     .nav-links { display: flex; gap: 18px; font-size: 0.9rem; flex-wrap: wrap; }
     .nav-links a { color: var(--muted); }
-    .nav-links a:hover { color: #fff; text-decoration: none; }
-
-    .hero { padding: 56px 0 28px; }
+    .nav-links a:hover, .nav-links a.active { color: #fff; text-decoration: none; }
+    .hero { padding: 52px 0 24px; }
     .hero h1 { font-size: 2rem; color: #fff; margin-bottom: 12px; }
-    .hero p { color: var(--muted); max-width: 760px; font-size: 1.02rem; }
-
-    .notice {
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-text);
-      border-radius: 10px;
-      padding: 14px 18px;
-      margin: 24px 0;
-      font-size: 0.92rem;
+    .hero p { color: var(--muted); max-width: 780px; font-size: 1.02rem; }
+    .jump-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 22px 0 12px;
     }
-
+    .jump-bar a {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .jump-bar a:hover {
+      background: var(--accent);
+      color: #052e16;
+      text-decoration: none;
+    }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 20px;
-      margin: 28px 0 40px;
+      margin: 24px 0 40px;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 24px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
+      gap: 10px;
     }
     .badge {
       display: inline-block;
-      font-size: 0.72rem;
+      align-self: flex-start;
+      font-size: 0.7rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -102,15 +128,49 @@
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
-      margin-bottom: 10px;
     }
-    .card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 8px; }
-    .card p { font-size: 0.93rem; color: var(--muted); }
-    .card ul { margin: 12px 0 0 18px; font-size: 0.88rem; color: var(--text); }
-    .card li { margin-bottom: 4px; }
+    .card h2 { font-size: 1.15rem; color: #fff; }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .card li {
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-style: italic;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: auto;
+    }
+    .cta-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 26px;
+      margin: 16px 0 44px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .cta-box h2 { color: #fff; font-size: 1.25rem; margin-bottom: 4px; }
+    .cta-box p { color: var(--muted); font-size: 0.92rem; max-width: 620px; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .btn {
       display: inline-block;
-      align-self: flex-start;
       padding: 9px 14px;
       border-radius: 8px;
       background: var(--accent);
@@ -119,29 +179,12 @@
       font-size: 0.88rem;
     }
     .btn:hover { opacity: 0.9; text-decoration: none; }
-
-    section h2.section-title {
-      font-size: 1.35rem;
-      color: #fff;
-      margin: 36px 0 14px;
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
     }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: var(--surface); }
-    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: #fff; font-weight: 600; background: rgba(255, 255, 255, 0.03); }
-    td { color: var(--muted); }
-
-    .attribution {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px 24px;
-      margin: 36px 0 48px;
-      font-size: 0.94rem;
-      color: var(--muted);
-    }
-    .attribution strong { color: #fff; }
-
+    .btn-outline:hover { background: var(--accent-soft); }
     footer {
       border-top: 1px solid var(--border);
       padding: 24px 0;
@@ -157,138 +200,300 @@
       <div class="brand">Mul Biotech Farms Private Limited</div>
       <nav class="nav-links">
         <a href="./index.html">Home</a>
-        <a href="#platforms">Platforms</a>
-        <a href="#comparison">Comparison</a>
-        <a href="#attribution">Attribution</a>
+        <a href="./services.html" class="active">Services</a>
+        <a href="./platforms.html">Platforms</a>
+        <a href="./agri-gis-dashboard.html">Agri-GIS</a>
+        <a href="./aquaculture-dashboard.html">Aquaculture</a>
+        <a href="./Faq.html">FAQ</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <h1>Independent Baseline Assessment Platforms</h1>
+      <h1>Services &amp; Technical Capabilities</h1>
       <p>
-        Free, open-access digital tools supporting preliminary agricultural and aquaculture baseline assessment.
-        Built independently as part of the <strong>ITU WSIS+20</strong> stakeholder report under <strong>AI for All</strong>.
+        We combine biological science, biotechnology, environmental engineering, GIS, remote sensing, AI, IoT, and digital MRV to design, implement, monitor, and improve resilient agricultural, aquatic, and ecological systems.
       </p>
-      <div class="notice">
-        <strong>Indicative Baseline Assessment Notice:</strong> Metrics, maps, and outputs shown across these platforms represent
-        preliminary baseline assessments only and may display fallback or estimated values where live feeds are unavailable.
-        They are not confirmed or audit-verified outputs.
+      <div class="jump-bar">
+        <a href="#agriculture">Agriculture</a>
+        <a href="#hydroponics">Hydroponics</a>
+        <a href="#aquaculture">Aquaculture</a>
+        <a href="#agroforestry">Agroforestry</a>
+        <a href="#mushroom">Mushroom Biotech</a>
+        <a href="#biotech">Biotech &amp; Microbes</a>
+        <a href="#env-biotech">Env Biotech</a>
+        <a href="#climate">Climate &amp; Carbon</a>
+        <a href="#gis">GIS &amp; Intel</a>
+        <a href="#digital-ai">AI &amp; Digital Agri</a>
+        <a href="#iot">IoT Systems</a>
+        <a href="#consultancy">DPR &amp; Advisory</a>
+        <a href="#training">Plug-and-Play &amp; ToT</a>
       </div>
     </section>
 
-    <section id="platforms" class="grid">
-      <article class="card">
-        <div>
-          <span class="badge">Free &amp; Open Access</span>
-          <h2>Agri-GIS Soil &amp; Climate Dashboard</h2>
-          <p>Preliminary geospatial view for baseline soil, climate, and vegetation assessment across target farm zones.</p>
-          <ul>
-            <li>Indicative soil and climate overlays</li>
-            <li>Fallback environmental values where live APIs are offline</li>
-            <li>Lightweight static web interface</li>
-          </ul>
-        </div>
-        <a class="btn" href="#comparison">View Summary</a>
+    <section class="grid">
+      <article class="card" id="agriculture">
+        <span class="badge">01 · Core Systems</span>
+        <h2>Agriculture &amp; Regenerative Systems</h2>
+        <p>Science-backed cultivation and integrated farming systems focused on soil health, productivity, and climate resilience.</p>
+        <ul>
+          <li>Regenerative Agriculture</li>
+          <li>Precision Agriculture</li>
+          <li>Climate-Smart Agriculture</li>
+          <li>Biological Farming</li>
+          <li>Soil Health Management</li>
+          <li>Nutrient Management</li>
+          <li>Protected Cultivation</li>
+          <li>CEA</li>
+          <li>Crop Monitoring</li>
+          <li>Microgreens</li>
+          <li>Nursery Development</li>
+          <li>Integrated Farming Systems</li>
+        </ul>
       </article>
 
-      <article class="card">
-        <div>
-          <span class="badge">Free &amp; Open Access</span>
-          <h2>IRBAS Agricultural Intelligence Dashboard</h2>
-          <p>Integrated Regenerative Biosphere Architecture System (IRBAS) intelligence interface for indicative agricultural baseline review.</p>
-          <ul>
-            <li>Baseline agro-ecosystem visualization</li>
-            <li>Indicative scenario and telemetry layout</li>
-            <li>Independent open web deployment</li>
-          </ul>
-        </div>
-        <a class="btn" href="https://soumodip18.github.io/IRBAS-Agricultural-Intelligence-Dashboard/" target="_blank" rel="noopener noreferrer">Open Dashboard</a>
+      <article class="card" id="hydroponics">
+        <span class="badge">02 · Soilless Farming</span>
+        <h2>Hydroponics &amp; Soilless Agriculture</h2>
+        <p>Commercial and modular soilless farm planning, engineering design, diagnostics, and performance optimisation.</p>
+        <ul>
+          <li>Hydroponic System Design</li>
+          <li>Commercial Hydroponics</li>
+          <li>NFT Systems</li>
+          <li>DWC Systems</li>
+          <li>Vertical Farming</li>
+          <li>Protected Cultivation</li>
+          <li>Nutrient Management</li>
+          <li>Farm Planning</li>
+          <li>System Diagnostics</li>
+          <li>Monitoring &amp; Optimisation</li>
+        </ul>
       </article>
 
-      <article class="card">
-        <div>
-          <span class="badge">For Review · Baseline</span>
-          <h2>Aquaculture dMRV Platform</h2>
-          <p>Digital Monitoring, Reporting, and Verification (dMRV) baseline framework currently published for review and indicative assessment.</p>
-          <ul>
-            <li>Baseline carbon and biomass estimation layout</li>
-            <li>Live Open-Meteo weather check with honest fallback/offline states</li>
-            <li>CSV ledger export for review workflows</li>
-          </ul>
-        </div>
-        <a class="btn" href="https://soumodip18.github.io/Mul-Biotech-dMRV-dashboard/" target="_blank" rel="noopener noreferrer">Open dMRV (Review)</a>
+      <article class="card" id="aquaculture">
+        <span class="badge">03 · Aquatic Systems</span>
+        <h2>Aquaculture &amp; Aquaponics</h2>
+        <p>Integrated aquatic production systems, water-quality engineering, biofiltration, and production analytics.</p>
+        <ul>
+          <li>Aquaculture Consultancy</li>
+          <li>Aquaponics</li>
+          <li>RAS Systems</li>
+          <li>Biofloc Systems</li>
+          <li>Pond Development</li>
+          <li>Water Quality Management</li>
+          <li>Biological Filtration</li>
+          <li>Fish Health Management</li>
+          <li>Pond Ecology</li>
+          <li>Integrated Aquatic Farming</li>
+          <li>Production Analytics</li>
+        </ul>
       </article>
 
-      <article class="card">
-        <div>
-          <span class="badge">Free &amp; Independent</span>
-          <h2>AQUABAS Aquaculture Intelligence</h2>
-          <p>Independent aquaculture intelligence platform for indicative species, inland water-quality, and regional baseline reference.</p>
-          <ul>
-            <li>28 states, 32 species, and 11 water-quality parameters</li>
-            <li>Regional baseline reference data</li>
-            <li>Built under student research mentorship</li>
-          </ul>
-        </div>
-        <a class="btn" href="#comparison">View Summary</a>
+      <article class="card" id="agroforestry">
+        <span class="badge">04 · Landscape</span>
+        <h2>Agroforestry &amp; Ecosystem Systems</h2>
+        <p>Landscape-scale plantation, watershed development, biodiversity, and nature-based restoration planning.</p>
+        <ul>
+          <li>Agroforestry Planning</li>
+          <li>Tree-Based Farming</li>
+          <li>Plantation Planning</li>
+          <li>Nursery Development</li>
+          <li>Ecosystem Restoration</li>
+          <li>Biodiversity Enhancement</li>
+          <li>Watershed Development</li>
+          <li>Land Restoration</li>
+          <li>Nature-Based Solutions</li>
+          <li>Climate-Resilient Landscapes</li>
+        </ul>
+      </article>
+
+      <article class="card" id="mushroom">
+        <span class="badge">05 · Fungal Biotech</span>
+        <h2>Mushroom &amp; Fungal Biotechnology</h2>
+        <p>Controlled-environment mushroom cultivation, farm design, and biological process consultancy.</p>
+        <ul>
+          <li>Oyster Mushroom</li>
+          <li>Milky Mushroom</li>
+          <li>Shiitake</li>
+          <li>Ganoderma</li>
+          <li>Cordyceps</li>
+          <li>Mushroom Farm Design</li>
+          <li>Controlled Environment</li>
+          <li>Production Planning</li>
+          <li>Process Management</li>
+          <li>Mushroom Consultancy</li>
+        </ul>
+      </article>
+
+      <article class="card" id="biotech">
+        <span class="badge">06 · Applied Science</span>
+        <h2>Biotechnology &amp; Microbiology</h2>
+        <p>Applied microbial ecology, culture development, biological formulations, fermentation, and R&amp;D.</p>
+        <ul>
+          <li>Applied Biotechnology</li>
+          <li>Soil Microbiology</li>
+          <li>Water Microbiology</li>
+          <li>Microbial Ecology</li>
+          <li>Culture Development</li>
+          <li>Biological Formulations</li>
+          <li>Fermentation</li>
+          <li>Process Optimisation</li>
+          <li>Microbial Consortia</li>
+          <li>Soil Restoration</li>
+          <li>Water Treatment</li>
+          <li>R&amp;D</li>
+        </ul>
+      </article>
+
+      <article class="card" id="env-biotech">
+        <span class="badge">07 · Remediation</span>
+        <h2>Environmental Biotechnology</h2>
+        <p>Biological wastewater treatment, bioremediation, waste-to-value conversion, and pollution mitigation.</p>
+        <ul>
+          <li>Bioremediation</li>
+          <li>Wastewater Treatment</li>
+          <li>STP Biological Solutions</li>
+          <li>ETP Programmes</li>
+          <li>Composting &amp; Conversion</li>
+          <li>Biomass Conversion</li>
+          <li>Odour Management</li>
+          <li>Ecosystem Rehabilitation</li>
+          <li>Environmental Monitoring</li>
+          <li>Pollution Mitigation</li>
+        </ul>
+      </article>
+
+      <article class="card" id="climate">
+        <span class="badge">08 · Sustainability</span>
+        <h2>Climate, Carbon &amp; Natural Capital</h2>
+        <p>Measurable, monitorable, and verifiable environmental performance and carbon-ready project development.</p>
+        <ul>
+          <li>Carbon Farming</li>
+          <li>Carbon Sequestration</li>
+          <li>Carbon Project Dev</li>
+          <li>Digital MRV</li>
+          <li>GHG Assessment</li>
+          <li>Climate Adaptation</li>
+          <li>Ecosystem Restoration</li>
+          <li>Biodiversity Projects</li>
+          <li>Natural Capital</li>
+          <li>Nature-Based Solutions</li>
+          <li>Performance Monitoring</li>
+        </ul>
+        <p class="note">Carbon and natural-capital components are designed around applicable methodologies and underlying project evidence.</p>
+      </article>
+
+      <article class="card" id="gis">
+        <span class="badge">09 · Geospatial</span>
+        <h2>GIS &amp; Environmental Intelligence</h2>
+        <p>Satellite data, remote sensing, and spatial analysis for land, water, climate, and ecological decisions.</p>
+        <ul>
+          <li>GIS Mapping</li>
+          <li>Remote Sensing</li>
+          <li>Satellite Analysis</li>
+          <li>Soil Intelligence</li>
+          <li>Land Suitability</li>
+          <li>Environmental Mapping</li>
+          <li>Watershed Mapping</li>
+          <li>Climate Risk Assessment</li>
+          <li>Land-Use Analysis</li>
+          <li>Crop Monitoring</li>
+          <li>Spatial Decision Support</li>
+          <li>Carbon &amp; Eco Mapping</li>
+        </ul>
+      </article>
+
+      <article class="card" id="digital-ai">
+        <span class="badge">10 · Intelligence</span>
+        <h2>Digital Agriculture, AI &amp; Decision Support</h2>
+        <p>Digital platforms converting environmental and agricultural datasets into actionable farm and executive intelligence.</p>
+        <ul>
+          <li>AI Decision Support</li>
+          <li>Predictive Analytics</li>
+          <li>Farm Intelligence</li>
+          <li>Climate Intelligence</li>
+          <li>Crop Stress Analysis</li>
+          <li>Irrigation Advisory</li>
+          <li>Soil Analytics</li>
+          <li>Environmental Alerts</li>
+          <li>Production Analytics</li>
+          <li>Automated Reporting</li>
+          <li>Executive KPI Dashboards</li>
+        </ul>
+      </article>
+
+      <article class="card" id="iot">
+        <span class="badge">11 · Smart Infra</span>
+        <h2>IoT &amp; Smart Environmental Infrastructure</h2>
+        <p>Sensors, telemetry, remote monitoring, and automation controllers integrated into biological systems.</p>
+        <ul>
+          <li>Climate Monitoring</li>
+          <li>Soil Monitoring</li>
+          <li>Water Monitoring</li>
+          <li>Environmental Sensors</li>
+          <li>IoT Farm Monitoring</li>
+          <li>Remote Monitoring</li>
+          <li>Telemetry</li>
+          <li>Sensor Integration</li>
+          <li>Automation Controllers</li>
+          <li>Smart Bio-Infrastructure</li>
+        </ul>
+      </article>
+
+      <article class="card" id="consultancy">
+        <span class="badge">12 · Advisory</span>
+        <h2>Consultancy, DPR &amp; Engineering Services</h2>
+        <p>End-to-end technical advisory, bankable DPR preparation, costing, and infrastructure design.</p>
+        <ul>
+          <li>Feasibility Studies</li>
+          <li>Technical Consultancy</li>
+          <li>Site Assessment</li>
+          <li>Technical Due Diligence</li>
+          <li>Detailed Project Reports</li>
+          <li>Bankable DPRs</li>
+          <li>Concept Notes</li>
+          <li>Project Costing</li>
+          <li>Govt Programme Proposals</li>
+          <li>Hydro / Aqua / Lab Design</li>
+          <li>Digital MRV &amp; KPI Systems</li>
+        </ul>
+      </article>
+
+      <article class="card" id="training">
+        <span class="badge">13 · Delivery &amp; ToT</span>
+        <h2>Plug-and-Play Systems, Training &amp; ToT</h2>
+        <p>Modular starter units alongside capacity building for farmers, SHGs, FPOs, and institutions.</p>
+        <ul>
+          <li>Microgreens Units</li>
+          <li>Hydroponic &amp; Aquaponics</li>
+          <li>Biofloc &amp; Aquaculture</li>
+          <li>Mushroom &amp; Spirulina</li>
+          <li>Nursery &amp; Soil Systems</li>
+          <li>Training of Trainers (ToT)</li>
+          <li>Farmer / SHG / FPO Training</li>
+          <li>Govt &amp; Inst. Workshops</li>
+          <li>GIS, IoT &amp; AI Training</li>
+          <li>Curriculum Development</li>
+        </ul>
       </article>
     </section>
 
-    <section id="comparison">
-      <h2 class="section-title">Platform Overview</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Platform</th>
-              <th>Primary Focus</th>
-              <th>Status</th>
-              <th>Access</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Agri-GIS Soil &amp; Climate Dashboard</td>
-              <td>Soil, climate, and vegetation baseline overlays</td>
-              <td>Indicative Baseline</td>
-              <td>Free</td>
-            </tr>
-            <tr>
-              <td>IRBAS Agricultural Intelligence Dashboard</td>
-              <td>Agro-ecosystem baseline intelligence</td>
-              <td>Indicative Baseline</td>
-              <td>Free</td>
-            </tr>
-            <tr>
-              <td>Aquaculture dMRV Platform</td>
-              <td>dMRV workflow &amp; telemetry review</td>
-              <td>For Review / Baseline</td>
-              <td>Free</td>
-            </tr>
-            <tr>
-              <td>AQUABAS Aquaculture Intelligence</td>
-              <td>Inland aquaculture &amp; water-quality reference</td>
-              <td>Indicative Baseline</td>
-              <td>Free</td>
-            </tr>
-          </tbody>
-        </table>
+    <section class="cta-box">
+      <div>
+        <h2>Need a Technical Consultation or DPR?</h2>
+        <p>Explore our free baseline platforms or reach out directly for turnkey project design, bankable DPRs, and environmental intelligence.</p>
       </div>
-    </section>
-
-    <section id="attribution" class="attribution">
-      <strong>Origin &amp; Attribution:</strong> These platforms remain <strong>free of charge</strong> and were developed
-      independently as part of the <strong>ITU WSIS+20 stakeholder report</strong> under <strong>AI for All</strong>.
-      They were mostly built by <strong>internship students under the mentorship of Soumodip Atanu Roy</strong> at
-      <strong>Mul Biotech Farms</strong>.
+      <div class="cta-actions">
+        <a class="btn" href="mailto:mulbiotechnology@gmail.com">Contact Us</a>
+        <a class="btn btn-outline" href="./platforms.html">View Platforms</a>
+      </div>
     </section>
   </main>
 
   <footer>
     <div class="container">
-      &copy; 2026 Mul Biotech Farms Private Limited &middot; Indicative Baseline Assessment Tools
+      &copy; 2026 Mul Biotech Farms Private Limited &middot; Rishra, Hooghly, West Bengal &middot; CIN: U01111WR2026PTC292686 &middot; <a href="mailto:mulbiotechnology@gmail.com">mulbiotechnology@gmail.com</a>
     </div>
   </footer>
 </body>
