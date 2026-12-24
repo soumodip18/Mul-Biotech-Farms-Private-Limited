@@ -1,17 +1,20 @@
 # Mul Biotech Farms — Media Recognition & Credentials Summary
 
-**Organization:** Mul Biotech Farms Private Limited  
-**Founded:** 2019  
-**Location:** Rishra, Hooghly, West Bengal, India  
-**Founder & CEO:** Soumodip Atanu Roy  
-**Primary Focus:** Applied agri-biotech, aquaponics, sustainable farming, environmental consultancy
+*Organization:* Mul Biotech Farms Private Limited (CIN: `U01111WR2026PTC292686` | GSTIN: `19AAUCM6474B1ZZ` | UNGM Vendor ID: `1127495`)
+*Founded:* 2019 (Incorporated March 2026) | *Location:* Rishra, Hooghly, West Bengal, India
+*Website:* https://mulbiotech.in | *Founder & CEO:* Soumodip Atanu Roy
+*Primary Focus:* Grassroots agriculture, aquaponics, applied agri-biotech, environmental consultancy, and carbon baseline assessment
 
----
+### Office of the District Magistrate, Kalimpong, Government of West Bengal
+*Official Memo No. 110/M.A/kpg | Date: August 2025*
+Guest Speaker invitation for the Career Counseling Programme organised with the West Bengal Tamang Development & Cultural Board at Kalimpong Town Hall (18 August 2025).
 
-## Key Credential: Government Recognition
+### Third-Party Market Research Recognition — Grand View Research
+*Agroforestry Market Size, Share & Trends Analysis Report, 2026–2033* (Published Feb 2026; updated Jun 2026)
+Mul Biotech Farms is profiled as a **Key Company** in Section 7.6.10 (Report ID: `GVR-4-68040-859-6`).
 
-### Fish Farmers' Development Agency (FFDA), Government of West Bengal
-**Official Memo No. 43/FFDA/Kpg. | Date: June 17, 2025**
+### Independent Open Baseline Platforms (ITU WSIS+20 — AI for All)
+Free, independent baseline assessment platforms—including the **IRBAS Agricultural Intelligence Dashboard** (`https://soumodip18.github.io/IRBAS-Agricultural-Intelligence-Dashboard/`) and the **Aquaculture dMRV Platform** (published for review/baseline assessment)—were built as part of the ITU WSIS+20 stakeholder report under **AI for All**, mostly developed by internship students under the mentorship of Soumodip Atanu Roy at Mul Biotech Farms.
 
 > "Sri Soumodip Atanu Roy, **Agritech Innovator, Sustainable Farming Leader and recent Greenpreneur Awardee, 2025** and **Founder & CEO, Mul Biotech Farms, Kolkata** will impart training in the 'Workshop cum Awareness Programme on Aquaponics: A Potential Innovative Technology' to the concerned stakeholders."
 
@@ -176,14 +179,12 @@ This media recognition is defensible through:
 
 ## CONTACT & FURTHER VERIFICATION
 
-**Mul Biotech Farms Private Limited**  
-Rishra, Hooghly, West Bengal, India  
-Founded 2019
+**Mul Biotech Farms Private Limited**
+Rishra, Hooghly, West Bengal, India · Founded 2019 (Incorporated March 2026)
+- **Email:** mulbiotechnology@gmail.com
+- **Phone:** +91 7439189958 (Soumodip Atanu Roy)
+- **Website:** https://mulbiotech.in
 
-For inquiries about media coverage, partnerships, or verification of information, please contact directly.
-
----
-
-**Document Date:** August 2026  
-**All links verified as of publication date**  
-**Maintained as part of organizational audit records**
+*Document Date:* December 2026
+*All links verified as of publication date*
+*Maintained as part of organizational audit records*
